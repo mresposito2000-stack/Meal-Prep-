@@ -173,6 +173,7 @@ a{color:var(--pra)}
 .dv{display:block;margin:8px 0;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--sf);font-size:14px;line-height:1.4}
 .dt{display:block;font-weight:700;font-size:15px;color:var(--ink)}.dn,.dl{display:block;color:var(--mut)}.dl{margin-top:8px}
 .ds{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}.ds>span{padding:6px 10px;border-radius:10px;background:color-mix(in srgb,var(--pra) 12%,var(--sf));color:var(--ink)}.ds>.du{grid-column:1/-1}.ds b{font-size:18px;white-space:nowrap}
+.bx{display:block;margin:8px 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--cen) 14%,var(--sf));color:var(--ink);font-size:15px;line-height:1.4}
 .dw{display:flex;align-items:center;gap:8px;margin-top:8px;color:var(--mut)}.dw input.cw,.step .dw input.cw{width:96px;height:44px;min-height:44px;margin:0;padding:0 10px;flex:none}
 .pd{margin:0 0 8px;font-size:15px}.ddv summary{display:flex;align-items:center;min-height:44px}
 .quattro{font-size:14px}.quattro td.n{white-space:normal}.quattro th,.quattro td{padding:8px 4px}
@@ -236,16 +237,32 @@ const blockFor=w=>{const c=curB();return c-(c%4)+w};
 
 // Dosi sulle confezioni intere: CW è la settimana in vista, fac il ritocco per finire ciò che si apre
 let CW=null,FAC={};
+// b = numero di settimana dal primo martedì. WB dà il menu di quella settimana, CW è la settimana in vista
+const WB=b=>AVVIO[b]||SETTIMANE[((b%4)+4)%4];
+const TIPI=["c","m","p","s"];
+const fresco=(r,i)=>(FRESCHI[r.id]||[]).includes(i);
+// Dal posto 4 in poi i piatti del prep arrivano dal freezer, cucinati la settimana prima
+const scorta=(b,id)=>{if(b==null)return false;const W=WB(b),r=BY[id];return !W.propria&&!!prepped(r)&&!!r.fz&&TIPI.some(t=>W[t].indexOf(id)>=4)};
+// Cosa si cucina nella settimana b: n pasti, giorni di questa settimana (q) e della prossima (p)
+function cucina(b){const u={},W=WB(b),X=WB(b+1),a=id=>u[id]=u[id]||{n:0,q:[],p:[]};
+ for(let d=0;d<7;d++)slotsOf(W,d).forEach(id=>{if(id==="X"||d>=4&&scorta(b,id))return;const x=a(id);x.n++;x.q.push(d)});
+ for(let d=4;d<7;d++)TIPI.forEach(t=>{const id=X[t][d];if(scorta(b+1,id)){const x=a(id);x.n++;x.p.push(d)}});
+ return u}
+// Cosa si compra nella settimana b: [ricetta, ingrediente, grammi Fede]
+function domanda(b){const o=[],W=WB(b),X=WB(b+1);
+ for(let d=0;d<7;d++)slotsOf(W,d).forEach(id=>{if(id==="X")return;const r=BY[id],s=d>=4&&scorta(b,id);r.ing.forEach(([i,g])=>{if(!s||fresco(r,i))o.push([id,i,g])})});
+ for(let d=4;d<7;d++)TIPI.forEach(t=>{const id=X[t][d],r=BY[id];if(scorta(b+1,id))r.ing.forEach(([i,g])=>{if(!fresco(r,i))o.push([id,i,g])})});
+ return o}
 const packOf=i=>(S.pk&&S.pk[i])||(PACK[i]?PACK[i][0]:ING[i][7]||0);
 function fac(w,i){
  if(w==null||!INTERI.includes(i))return 1;
  const P=packOf(i),key=w+i+P+"-"+S.k;if(key in FAC)return FAC[key];
- let T=0;for(let d=0;d<7;d++)slotsOf(SETTIMANE[w],d).forEach(id=>{if(id!=="X")BY[id].ing.forEach(([x,g])=>{if(x===i)T+=g*(1+kK())})});
+ let T=0;domanda(w).forEach(([,x,g])=>{if(x===i)T+=g*(1+kK())});
  if(!T||!P)return FAC[key]=1;
  const c=[Math.floor(T/P),Math.ceil(T/P)].filter(n=>n>0).map(n=>n*P/T).sort((a,b)=>Math.abs(Math.log(a))-Math.abs(Math.log(b)));return FAC[key]=c[0]>=.7&&c[0]<=1.4?c[0]:1;
 }
-const ings=(r,w=CW)=>r.ing.map(([i,g])=>[i,g*fac(w,i)]);
-const inWeek=(w,id)=>w!=null&&["c","m","p","s","d"].some(t=>SETTIMANE[w][t].includes(id));
+const ings=(r,w=CW)=>{const s=scorta(w,r.id);return r.ing.map(([i,g])=>[i,g*fac(s&&!fresco(r,i)?w-1:w,i)])};
+const inWeek=(w,id)=>w!=null&&[...TIPI,"d"].some(t=>WB(w)[t].includes(id));
 // "in due: 2 scatolette" quando il piatto usa confezioni intere o mezze
 function wholeNote(i,tot){if(!INTERI.includes(i)&&i!=="tonno")return "";const n=tot/packOf(i),m=Math.round(n*2)/2;if(m<.5||Math.abs(n-m)>.06)return "";const l=lab(i);return `in due: ${fr(m)} ${m>1?l:sing(l)}`}
 const lab=i=>{const l=PACK[i]?PACK[i][1]:ING[i][8],c=S.pk&&S.pk[i];return c?l.replace(/ da [\d.,]+ ?\S*$/,"")+" da "+c+(i==="latte"||i==="albume"?" ml":" g"):l};
@@ -276,7 +293,7 @@ function exact(i,g){
 }
 // Nel prep: solo gli ingredienti nominati nel passaggio
 const STOPW=new Set(["fresco","fresca","freschi","filetti","surgelati","surgelato","surgelate","naturale","parz.","scremato","integrale","integrali","europeo","chicco","lungo","liquido","magro","magra","affettata","puliti","busta","categoria","extravergine","100%","petto","fesa","polpa","greco","dolci","secchi","lessati","cotti","rosso","rosse","bianco","verde","amaro"]);
-const EXTRA={ble:["grano"],verza:["verza"],avena:["avena"],mela:["mela","mele"],banana:["banan"],pera:["pera","pere"],pollo:["pollo"],tacchino:["tacchino"],pdolci:["patate dolci","patata dolce"],lentR:["lenticchie rosse","lenticchie"],lent:["lenticchie"],macinato:["macinato","burger","polpette"],manzo:["manzo"],albume:["albume","albumi"],uova:["uova","uovo"],pomodorini:["pomodorini","pomodori"],passata:["passata","sugo"],cous:["cous"],rnero:["riso nero"],risoint:["riso integrale","riso"]};
+const EXTRA={merluzzoS:["merluzzo"],popcorn:["mais"],ble:["grano"],verza:["verza"],avena:["avena"],mela:["mela","mele"],banana:["banan"],pera:["pera","pere"],pollo:["pollo"],tacchino:["tacchino"],pdolci:["patate dolci","patata dolce"],lentR:["lenticchie rosse","lenticchie"],lent:["lenticchie"],macinato:["macinato","burger","polpette"],manzo:["manzo"],albume:["albume","albumi"],uova:["uova","uovo"],pomodorini:["pomodorini","pomodori"],passata:["passata","sugo"],cous:["cous"],rnero:["riso nero"],risoint:["riso integrale","riso"]};
 function stepIng(r,tx){
  const T=tx.toLowerCase();
  return ings(r).filter(([i])=>{
@@ -284,7 +301,8 @@ function stepIng(r,tx){
   return ws.some(w=>T.includes(w.length>5?w.slice(0,w.length-2):w));
  });
 }
-const exactT=(i,g)=>i==="uova"?(n=>n+(n>1?" uova":" uovo"))(Math.max(1,Math.round(g/ING.uova[7]))):(i==="latte"||i==="albume")?Math.round(g)+" ml":ING[i][7]&&!["pane","tortilla"].includes(i)?`${Math.round(g)} g (${(Math.round(g/ING[i][7]*10)/10).toLocaleString("it-IT")} ${g/ING[i][7]>1?ING[i][8]:sing(ING[i][8])})`:Math.round(g)+" g";
+const cucch=(i,g)=>{const[m,s,p]=MISURE[i],n=Math.max(.5,Math.round(g/m*2)/2);return fr(n)+" "+(n>1?p:s)};
+const exactT=(i,g)=>i==="olio"?cucch(i,g):["soia","miele","amido","arachidi","chia","cacao"].includes(i)?Math.round(g)+" g ("+cucch(i,g)+")":i==="uova"?(n=>n+(n>1?" uova":" uovo"))(Math.max(1,Math.round(g/ING.uova[7]))):(i==="latte"||i==="albume")?Math.round(g)+" ml":ING[i][7]&&!["pane","tortilla"].includes(i)?`${Math.round(g)} g (${(Math.round(g/ING[i][7]*10)/10).toLocaleString("it-IT")} ${g/ING[i][7]>1?ING[i][8]:sing(ING[i][8])})`:Math.round(g)+" g";
 // ---- Si cucina insieme, si divide da cotto ----
 const fill=(r,s,N)=>{const t=r.pz?(r.pz[0]+r.pz[1])*N:0;return s.replace(/\{tot\}/g,t).replace(/\{meta\}/g,Math.round(t/2))};
 const ptx=(r,t,N)=>fill(r,((t[3]?COME[t[3]]+" ":"")+t[2]).trim(),N);
@@ -307,8 +325,8 @@ function dv(key,tit,righe){
  return `<span class="dv" data-e="${est}"><span class="dt">⚖️ ${esc(tit)}</span><span class="dn">Quando è pronto pesa circa ${r5(est)} in tutto. Dividi così:</span>${righe.map(x=>`${x.l?`<span class="dl">${esc(x.l)}</span>`:""}<span class="ds">${x.t?`<span class="du">Metti da parte ${b((x.f+x.k)*x.n)}, si divide a cena</span>`:`<span>Fede ${b(x.f)}${x.n>1?` × ${x.n}`:""}</span><span>Katia ${b(x.k)}${x.n>1?` × ${x.n}`:""}</span>`}</span>`).join("")}<label class="dw">La bilancia dice <input class="cw" data-cw="${key}" type="number" inputmode="numeric" min="0" max="9999" value="${w||""}" placeholder="${Math.round(est)}"> g</label></span>`;
 }
 const dvPezzi=(r,N)=>r.pz?`<span class="dv"><span class="dt">🍽️ ${(r.pz[0]+r.pz[1])*N} ${esc(r.pz[2])} uguali</span><span class="ds"><span>Fede <b>${r.pz[0]}</b>${N>1?` × ${N}`:""}</span><span>Katia <b>${r.pz[1]}</b>${N>1?` × ${N}`:""}</span></span></span>`:"";
-const quante=(r,w)=>w==null||!prepped(r)?1:Math.max(1,["c","m","p","s"].reduce((a,t)=>a+SETTIMANE[w][t].filter(x=>x===r.id).length,0));
-const dividi=(r,N,w)=>dvPezzi(r,N)+parti(r).map((p,x)=>dv(`${w==null?"x":blockFor(w)}-${r.id}-${x}`,p.n,[{f:p.g,k:p.g*kK(),n:N}])).join("");
+const quante=(r,w)=>w==null||!prepped(r)?1:((cucina(scorta(w,r.id)?w-1:w)[r.id]||{}).n||1);
+const dividi=(r,N,w)=>dvPezzi(r,N)+parti(r).map((p,x)=>dv(`${w==null?"x":scorta(w,r.id)?w-1:w}-${r.id}-${x}`,p.n,[{f:p.g,k:p.g*kK(),n:N}])).join("");
 const perDue=r=>ings(r).filter(([i])=>!MINOR.has(i)||i==="uova").map(([i,g])=>`${esc(nomeC(i).toLowerCase())} ${exactT(i,g*(1+kK()))}`).join(", ");
 const EMOD=(W,d)=>{const r=BY[W.p[d]];return r?emo(r)[0]:"🍽️"};
 const eur=n=>n.toLocaleString("it-IT",{style:"currency",currency:"EUR",maximumFractionDigits:0});
@@ -322,7 +340,7 @@ const postLink=(r,cls)=>postUrl(r)?`<a class="ig ${cls||""}" href="${postUrl(r)}
 const videoUrl=r=>"https://www.youtube.com/results?search_query="+encodeURIComponent("ricetta "+r.n);
 const frName=i=>FR[i]?FR[i][0]:"";
 // Foto dei piatti composte con emoji: piatto bianco su sfondo del colore del pasto
-const EMO={avena:"🌾",yogurt:"🥛",latte:"🥛",uova:"🥚",albume:"🥚",ricotta:"🧀",mozz:"🧀",feta:"🧀",parm:"🧀",pane:"🍞",tortilla:"🫓",gallette:"🍘",pangr:"🍞",farina:"🌾",riso:"🍚",risoint:"🍚",rnero:"🍚",quinoa:"🌾",ble:"🌾",verza:"🥬",pasta:"🍝",cous:"🍚",pollo:"🍗",tacchino:"🍗",fesa:"🥓",macinato:"🥩",manzo:"🥩",salmone:"🍣",merluzzo:"🐟",orata:"🐟",calamari:"🦑",sgombro:"🐟",salmAff:"🍣",salmoneS:"🍣",trota:"🐟",gamberi:"🍤",tonno:"🐟",ceci:"🫘",fagioli:"🫘",lentR:"🫘",lent:"🫘",piselli:"🫛",spinaci:"🥬",fagiolini:"🫛",asparagi:"🌱",frutti:"🫐",broccoli:"🥦",cavolfiore:"🥦",cavolo:"🥬",zucchine:"🥒",peperoni:"🫑",melanzane:"🍆",funghi:"🍄",finocchi:"🌿",carote:"🥕",cetriolo:"🥒",pomodorini:"🍅",insalata:"🥗",rucola:"🌿",cipolla:"🧅",patate:"🥔",pdolci:"🍠",avocado:"🥑",limone:"🍋",banana:"🍌",mela:"🍎",pera:"🍐",kiwi:"🥝",arancia:"🍊",mandarino:"🍊",cachi:"🍑",datteri:"🌴",passata:"🍅",olio:"🫒",soia:"🥢",miele:"🍯",cacao:"🍫",arachidi:"🥜",mandorle:"🌰",noci:"🌰",chia:"🌱",sesamo:"🌱",amido:"🌽",ciocc:"🍫",savoiardi:"🍪",cotto:"🍖"};
+const EMO={avena:"🌾",yogurt:"🥛",latte:"🥛",uova:"🥚",albume:"🥚",ricotta:"🧀",mozz:"🧀",feta:"🧀",parm:"🧀",pane:"🍞",tortilla:"🫓",gallette:"🍘",pangr:"🍞",farina:"🌾",riso:"🍚",risoint:"🍚",rnero:"🍚",quinoa:"🌾",ble:"🌾",verza:"🥬",pasta:"🍝",cous:"🍚",pollo:"🍗",tacchino:"🍗",fesa:"🥓",macinato:"🥩",manzo:"🥩",salmone:"🍣",merluzzo:"🐟",merluzzoS:"🐟",orata:"🐟",calamari:"🦑",sgombro:"🐟",salmAff:"🍣",salmoneS:"🍣",trota:"🐟",gamberi:"🍤",tonno:"🐟",ceci:"🫘",fagioli:"🫘",lentR:"🫘",lent:"🫘",piselli:"🫛",spinaci:"🥬",fagiolini:"🫛",asparagi:"🌱",frutti:"🫐",broccoli:"🥦",cavolfiore:"🥦",cavolo:"🥬",zucchine:"🥒",peperoni:"🫑",melanzane:"🍆",funghi:"🍄",finocchi:"🌿",carote:"🥕",cetriolo:"🥒",pomodorini:"🍅",insalata:"🥗",rucola:"🌿",cipolla:"🧅",patate:"🥔",pdolci:"🍠",avocado:"🥑",limone:"🍋",banana:"🍌",mela:"🍎",pera:"🍐",kiwi:"🥝",arancia:"🍊",mandarino:"🍊",cachi:"🍑",datteri:"🌴",passata:"🍅",olio:"🫒",soia:"🥢",miele:"🍯",cacao:"🍫",arachidi:"🥜",mandorle:"🌰",noci:"🌰",chia:"🌱",sesamo:"🌱",amido:"🌽",ciocc:"🍫",savoiardi:"🍪",cotto:"🍖"};
 const MINOR=new Set(["olio","soia","miele","sesamo","chia","amido","farina","sale","limone","cacao","cipolla","pangr","arachidi","mandorle","noci","parm","albume","latte"]);
 const DISH=[[/pizza/i,"🍕"],[/burger/i,"🍔"],[/tiramis/i,"🍰"],[/cheesecake/i,"🍰"],[/cr[eê]pe|pancake/i,"🥞"],[/wrap|piadin/i,"🌯"],[/kebab/i,"🥙"],[/nugget/i,"🍗"],[/magnum|gelato/i,"🍦"],[/toast/i,"🥪"],[/muffin|tortin/i,"🧁"],[/pok[eè]|sushi/i,"🍣"],[/fish/i,"🐟"],[/mousse|budino|biancomangiare/i,"🍮"],[/caff[eè]/i,"☕"],[/brodo|zuppa|vellutata|minestr/i,"🍲"],[/curry|chili/i,"🍛"],[/frittat|uova strapazz|shakshuka|omelette/i,"🍳"],[/overnight|porridge|baked oats/i,"🥣"],[/insalat|bowl/i,"🥗"],[/tacos?/i,"🌮"],[/polpett/i,"🧆"],[/carbonara|pasta|spaghett|penne/i,"🍝"]];
 const hsh=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))|0,7);
@@ -348,18 +366,17 @@ let cur=new Date(TODAY),selW=(info(TODAY)||{w:0}).w,wmode="sett",smode="sett",fl
 
 function from(r,d){if(!prepped(r))return "";return (d<=3||!r.fz)?"Dal frigo":"Dal freezer (spostato in frigo ieri sera)"}
 function lunchWho(d,r){
- if(r.t==="h")return "Pranzo veloce del martedì: 10-15 minuti, si può anche portare";
  const f=S.casaF.includes(d)?"Fede a casa":"Fede in schiscetta";
  const k=S.casaK.length?(S.casaK.includes(d)?"Katia a casa":"Katia in schiscetta"):"Katia: schiscetta (giorni liberi da impostare)";
- return f+" · "+k;
+ return (r.t==="h"?"Pranzo veloce, 10-15 minuti, si può anche portare. ":"")+f+" · "+k;
 }
 // Carne cruda delle cene da sabato in poi: comprata martedì, va congelata subito
 const CRUDA=["pollo","tacchino","macinato","manzo"];
-const rawMeat=(r,d)=>r&&r.t==="d"&&d>=4&&!r.carneOk?CRUDA.filter(i=>r.ing.some(([x])=>x===i)):[];
+const rawMeat=(r,d)=>r&&(r.t==="d"||r.t==="h")&&d>=4&&!r.carneOk?CRUDA.filter(i=>r.ing.some(([x])=>x===i)):[];
 const heatNote=(r,f)=>r.t==="p"&&/freezer/.test(f)?`<p class="note" style="margin:0 0 8px">Se lo scaldi: un cucchiaio d'acqua, coperchio socchiuso e microonde finché fuma anche al centro. Una volta sola, e non si ricongela.</p>`:"";
 function tonight(){
  const n=info(add(cur,1));if(!n)return [];
- const W=SETTIMANE[n.w],out=[];
+ const W=WB(n.b),out=[];
  if(n.d===0)out.push("Domani è martedì: spesa al Super U e meal prep. Controlla la lista.");
  slotsOf(W,n.d).forEach(id=>{const r=BY[id];if(!r)return;
   if(prepped(r)&&r.fz&&n.d>=4)out.push(`Dal freezer al frigo: ${r.n}`);
@@ -382,14 +399,14 @@ function mealCard(id,t,d){
 }
 function dayTot(W,d){const F={k:0,p:0};slotsOf(W,d).forEach(id=>{if(id==="X")return;const m=mac(BY[id]);F.k+=m.k;F.p+=m.p});return F}
 function vOggi(){
- const i=info(cur);CW=i?i.w:null;
+ const i=info(cur);CW=i?i.b:null;
  const b=i?i.b:0,st=bStart(b);
  let h=`<div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0;text-transform:capitalize">${esc(fmt(cur,{weekday:"long",day:"numeric",month:"long"}))}</h2><span class="note">${i?SETTIMANE[i.w].nome:""}</span></div>`;
  h+=`<div class="days">${GIORNI.map((g,n)=>{const dt=add(st,n);return `<button data-day="${iso(dt)}" class="${iso(dt)===iso(cur)?"on":""} ${iso(dt)===iso(TODAY)?"td":""}">${g.slice(0,3)}<b>${dt.getDate()}</b></button>`}).join("")}</div>`;
  h+=`<div class="row" style="justify-content:space-between;margin:-6px 0 12px"><button class="lnk" style="--c:var(--mut)" data-wk="-7">‹ Settimana prima</button><button class="lnk" style="--c:var(--mut)" data-wk="7">Settimana dopo ›</button></div>`;
  if(!i)return h+`<div class="card">Il menu parte martedì ${esc(fmt(base(),{day:"numeric",month:"long"}))}. Intanto puoi preparare la <a href="#spesa">lista della spesa</a>.</div>`;
  if(i.d===0)h+=`<div class="alert"><b>🛒 Oggi: spesa e meal prep</b>Super U con il 10% di sconto e il ticket. Circa 40 minuti di spesa e 3 ore di prep.<div class="row"><button data-go="spesa">Lista della spesa</button><button data-go="prep">Piano del prep</button></div></div>`;
- const W=SETTIMANE[i.w];
+ const W=WB(i.b);
  h+=`<div class="meals">${SLOTS.map(([t])=>mealCard(W[t][i.d],t,i.d)).join("")}</div>`;
  const F=dayTot(W,i.d),sg=W.d[i.d]==="X",K=TK();
  const row=(n,k,p,t)=>`<span>${n}</span><span class="bar"><i style="width:${Math.min(100,k/t.kcal*100)}%"></i></span><span class="kc"><b>${Math.round(k)}</b> kcal · ${Math.round(p)} g prot.</span>`;
@@ -400,16 +417,16 @@ function vOggi(){
 function weekPills(){return `<div class="pills">${SETTIMANE.map((w,n)=>{const st=bStart(blockFor(n));return `<button class="${n===selW?"on":""}" data-w="${n}">${n+1} · ${esc(fmt(st,{day:"numeric",month:"short"}))}</button>`}).join("")}</div>`}
 const legend=()=>`<div class="legend">${Object.values(PROT).map(([n,c])=>`<span><span class="pdot" style="background:${c};margin:0"></span>${n}</span>`).join("")}</div>`;
 function vMenu(){
- CW=selW;
+ CW=blockFor(selW);
  let h=`<h2>Menu</h2><div class="pills"><button class="${wmode==="sett"?"on":""}" data-wm="sett">Settimana</button><button class="${wmode==="mese"?"on":""}" data-wm="mese">Mese</button></div>`;
  if(wmode==="mese"){
-  h+=`<p class="sub">Quattro settimane che girano in rotazione: ogni piatto torna dopo un mese. Qui ci sono pranzi e cene; tocca un piatto per aprirlo.</p>${legend()}`;
-  SETTIMANE.forEach((W,n)=>{const st=bStart(blockFor(n));h+=`<h3>${W.nome} <span class="note">dal ${esc(fmt(st,{day:"numeric",month:"short"}))}</span></h3><div class="wday">`;
+  h+=`<p class="sub">Quattro settimane che girano in rotazione: nella stessa settimana nessun piatto si ripete. Qui ci sono pranzi e cene; tocca un piatto per aprirlo.</p>${legend()}`;
+  SETTIMANE.forEach((_,n)=>{const W=WB(blockFor(n)),st=bStart(blockFor(n));h+=`<h3>${W.nome} <span class="note">dal ${esc(fmt(st,{day:"numeric",month:"short"}))}</span></h3><div class="wday">`;
    for(let d=0;d<7;d++){h+=`<div style="padding:6px 0;border-top:${d?"1px solid var(--line)":"0"}"><b style="font-size:13px;color:var(--mut)">${GIORNI[d]}</b>${["p","d"].map(t=>{const id=W[t][d];if(id==="X")return `<button class="it" style="border:0;padding:3px 0" data-r="X1"><span class="t x">Cena</span>Sgarro libero</button>`;const r=BY[id];return `<button class="it" style="border:0;padding:3px 0" data-r="${id}"><span class="t ${t==="p"?"p":"d"}">${t==="p"?"Pranzo":"Cena"}</span>${esc(r.n)}${pdot(r)}</button>`}).join("")}</div>`}
    h+=`</div>`});
   return h;
  }
- const W=SETTIMANE[selW],st=bStart(blockFor(selW)),cnt={};
+ const W=WB(blockFor(selW)),st=bStart(blockFor(selW)),cnt={};
  for(let d=0;d<7;d++)["p","d"].forEach(t=>{const r=BY[W[t][d]];if(r&&r.pr)cnt[r.pr]=(cnt[r.pr]||0)+1});
  h+=weekPills()+`<p class="sub">Da martedì ${esc(fmt(st,{day:"numeric",month:"long"}))} a lunedì ${esc(fmt(add(st,6),{day:"numeric",month:"long"}))}. Pranzi e cene: ${Object.entries(cnt).map(([k,v])=>v+" "+PROT[k][0].toLowerCase()).join(", ")}, più lo sgarro.</p>${legend()}<div class="wk">`;
  for(let d=0;d<7;d++){const dt=add(st,d),F=dayTot(W,d);
@@ -419,7 +436,8 @@ function vMenu(){
   h+=`</section>`}
  return h+`</div>`;
 }
-function totals(weeks,filter){const tot={},m=1+kK();weeks.forEach(w=>{const W=SETTIMANE[w];for(let d=0;d<7;d++)slotsOf(W,d).forEach(id=>{if(id==="X")return;ings(BY[id],w).forEach(([i,g])=>{if(filter(i))tot[i]=(tot[i]||0)+g*m})})});return tot}
+function totals(bl,filter){const tot={},m=1+kK();bl.forEach(b=>domanda(b).forEach(([,i,g])=>{if(filter(i))tot[i]=(tot[i]||0)+g*m*fac(b,i)}));return tot}
+const mese=()=>[0,1,2,3].map(blockFor);
 const isM=i=>MESE.includes(i);
 const cost=t=>Object.entries(t).reduce((a,[i,g])=>a+g*ING[i][5]/1000,0)*1.08;
 // ---- Dispensa: ogni prodotto che dura ha uno stato condiviso, "ce l'ho" o "manca" ----
@@ -446,14 +464,14 @@ const testo=r=>(r.pt.map(t=>t[2]).join(" ")+" "+r.oggi.join(" ")+" "+(CONGELA[r.
 const usaAroma=(r,id)=>{const w=AROMI[id][4];return w!=="*"&&new RegExp("(^|[^a-zà-ù])"+w).test(id==="paprika"?testo(r).replace(/paprika affumicata/g,""):testo(r))};
 const aromiDi=r=>Object.keys(AROMI).filter(id=>usaAroma(r,id));
 function catalogo(){
- const ms=totals([0,1,2,3],isM);
+ const ms=totals(mese(),isM);
  return [...Object.keys(ms).map(i=>({id:i,nome:ING[i][0],fr:frName(i),alt:(FR[i]||[])[2],rep:ING[i][6],q:buy(i,ms[i]),em:EMO[i],ing:true})),
   ...Object.entries(AROMI).map(([id,[nome,fr,rep,alt]])=>({id:"z-"+id,nome,fr,rep,alt,q:""})),...extras()];
 }
 // Cosa comprare nella settimana: fresco + quello che dura e manca in casa
 function listaSpesa(){
- const b=blockFor(selW),wk=totals([selW],i=>!isM(i)),serve=new Set(Object.keys(totals([selW],isM)));
- const rs=[];for(let d=0;d<7;d++)slotsOf(SETTIMANE[selW],d).forEach(id=>{if(BY[id])rs.push(BY[id])});
+ const b=blockFor(selW),wk=totals([blockFor(selW)],i=>!isM(i)),serve=new Set(Object.keys(totals([blockFor(selW)],isM)));
+ const rs=[...new Set(domanda(b).map(x=>x[0]))].map(id=>BY[id]);
  Object.keys(AROMI).forEach(id=>{if(AROMI[id][4]==="*"||rs.some(r=>usaAroma(r,id)))serve.add("z-"+id)});
  const fresco=Object.entries(wk).map(([i,g])=>({id:i,nome:ING[i][0],fr:frName(i),alt:(FR[i]||[])[2],rep:ING[i][6],q:buy(i,g),em:EMO[i],ing:true,k:`mp2-w${b}-${i}`}));
  const dura=catalogo().filter(p=>{const c=casaRaw(p.id);return c==="1"?get(`mp2-w${b}-${p.id}`)==="1":c==="0"||p.x||serve.has(p.id)}).map(p=>({...p,k:`mp2-w${b}-${p.id}`,c:p.id}));
@@ -474,7 +492,7 @@ function vDispensa(){
  (perReparto(L,(a,its)=>`<details class="aisle" open><summary>${AEMO[a]||""} ${a}<small>${its.filter(p=>casa(p.id)).length}/${its.length}</small></summary>${its.map(p=>{const c=casa(p.id);return `<div class="drow"><span class="nm">${esc(p.nome)}${p.fr?`<small lang="fr">${esc(p.fr)}</small>`:""}${p.q?`<small>${p.ing?"Per 4 settimane: ":""}${esc(p.q)}</small>`:""}${p.x?`<button class="lnk" style="--c:var(--mut);font-size:14px;min-height:44px" data-xd="${p.key}">Elimina</button>`:""}</span><span class="seg" role="group" aria-label="${esc(p.nome)}"><button data-h="${p.id}" aria-pressed="${c}" class="${c?"on":""}">Ce l'ho</button><button data-nh="${p.id}" aria-pressed="${!c}" class="${c?"":"no"}">Manca</button></span></div>`}).join("")}</details>`)||`<div class="card">Non manca niente: la dispensa è a posto.</div>`);
 }
 function vSpesa(){
- CW=selW;
+ CW=blockFor(selW);
  const b=blockFor(selW),day=bStart(b);
  let h=`<h2>Spesa</h2><div class="pills"><button class="${smode==="sett"?"on":""}" data-sm="sett">Da comprare</button><button class="${smode==="mese"?"on":""}" data-sm="mese">Dispensa</button></div>`;
  if(smode==="mese")return h+vDispensa();
@@ -482,19 +500,36 @@ function vSpesa(){
  h+=weekPills()+formExtra()+`<p class="sub">Martedì ${esc(fmt(day,{day:"numeric",month:"long"}))}, per due persone: il fresco della settimana, più spezie, dispensa e prodotti per la casa che mancano. Se una cosa ce l'hai già, spuntala: la ritrovi in <b>Dispensa</b>. Se trovi un formato diverso, tocca la <b>i</b> e scrivi i grammi.</p>${syncNote()}`+
  perReparto(L,(a,its)=>`<details class="aisle" open><summary>${AEMO[a]||""} ${a}<small>${its.filter(presa).length}/${its.length}</small></summary>${its.map(p=>{const on=presa(p);return `<div class="chkr"><label class="chk ${on?"done":""}"><input type="checkbox" data-k="${p.k}" ${p.c?`data-c="${p.c}"`:""} ${on?"checked":""}><span class="em">${p.em||AEMO[a]||"•"}</span>${nomeHTML(p)}<span class="q">${esc(p.q)}</span></label>${p.ing?`<button class="inf" data-i="${p.id}" aria-label="${esc(p.nome)}: formato e alternative">i</button>`:""}</div>`}).join("")}</details>`);
  h+=`<div class="row" style="margin:6px 0 14px"><button class="pri" id="cp">Copia la lista</button><button id="rs">Togli le spunte del fresco</button><span class="note" id="cpm" role="status"></span></div>`;
- const wk=totals([selW],i=>!isM(i)),ms=totals([0,1,2,3],isM),cw=cost(wk),cm=cost(ms),month=cw*4+cm;
+ const wk=totals([blockFor(selW)],i=>!isM(i)),ms=totals(mese(),isM),cw=cost(wk),cm=cost(ms),month=cw*4+cm;
  const net=Math.max(0,month*(1-S.sconto/100)-S.ticket*4);
  h+=`<h3>Quanto si spende</h3><div class="sum"><div><small>Spesa fresca della settimana</small><b>${eur(cw)}</b></div><div><small>Dispensa, una volta al mese</small><b>${eur(cm)}</b></div><div><small>Mese, prima degli sconti</small><b>${eur(month)}</b></div><div class="hl"><small>Mese con sconto ${S.sconto}% e ticket</small><b>${eur(net)}</b></div></div>
  <p class="note" style="margin:-4px 0 12px">Budget di coppia: ${S.budget} € al mese, quindi ${net<=S.budget?"restano circa "+eur(S.budget-net)+" per lo sgarro e gli extra":"lo superate di "+eur(net-S.budget)}. Prezzi stimati del Super U, senza spezie, detersivi e prodotti aggiunti da voi.</p>`;
- const all=totals([selW],()=>true),av=Object.keys(AVANZI).filter(i=>all[i]),av2=INTERI.filter(i=>all[i]&&Math.abs(all[i]/packOf(i)-Math.round(all[i]/packOf(i)))>.06);
+ const all=totals([blockFor(selW)],()=>true),av=Object.keys(AVANZI).filter(i=>all[i]),av2=INTERI.filter(i=>all[i]&&Math.abs(all[i]/packOf(i)-Math.round(all[i]/packOf(i)))>.06);
  if(av.length||av2.length)h+=`<h3>Niente sprechi</h3><div class="card"><ul style="margin:0;padding-left:20px">${av2.map(i=>`<li style="margin:4px 0"><b>${esc(ING[i][0])}:</b> con questo formato avanzano circa ${Math.round(Math.ceil(all[i]/packOf(i))*packOf(i)-all[i])} ${i==="latte"?"ml":"g"}. Usali entro 2-3 giorni o prendi una confezione più piccola.</li>`).join("")}${av.map(i=>`<li style="margin:4px 0"><b>${esc(ING[i][0])}:</b> ${esc(AVANZI[i])}</li>`).join("")}</ul></div>`;
  h+=`<h3>Consigli dalla vostra raccolta</h3><div class="card"><ul style="margin:0;padding-left:20px">${CONSIGLI.map(([t,s])=>`<li style="margin:4px 0">${esc(t)} <span class="note">(${esc(s)})</span></li>`).join("")}</ul></div>`;
  return h;
 }
 function vPrep(){
- CW=selW;
- const W=SETTIMANE[selW],b=blockFor(selW),day=bStart(b),uses={};
- for(let d=0;d<7;d++)slotsOf(W,d).forEach(id=>{if(id!=="X")uses[id]=(uses[id]||0)+1});
+ CW=blockFor(selW);
+ const b=blockFor(selW),W=WB(b),day=bStart(b),CU=cucina(b),uses={};Object.keys(CU).forEach(id=>uses[id]=CU[id].n);
+ const gq=d=>GIORNI[d].toLowerCase(),gp=d=>GIORNI[d].toLowerCase()+" "+fmt(add(day,7+d),{day:"numeric",month:"short"});
+ // Contenitori: una lettera per ogni pranzo del prep
+ const BOX={};Object.keys(CU).filter(id=>BY[id].t==="p").forEach((id,x)=>BOX[id]={l:"ABCDEF"[x],messi:[],tot:parti(BY[id]).length+(BY[id].pz?1:0)});
+ const frz=d=>W.propria&&d>=4;
+ const dove=id=>{const x=CU[id];return{fr:x.q.filter(d=>!frz(d)).map(gq),ff:[...x.q.filter(frz).map(gq),...x.p.map(gp)]}};
+ const pacco=s=>`<span class="bx">📦 ${s}</span>`;
+ // Pranzi: dove mettere il pezzo appena cotto e con cosa
+ const metti=(id,nome)=>{const B=BOX[id],p=B.messi,A=(FRESCHI[id]||[]).map(i=>nomeC(i).toLowerCase()),N=nome.charAt(0).toUpperCase()+nome.slice(1);
+  let s=p.length?`${esc(N)} nei <b>contenitori ${B.l}</b>, insieme a: ${esc(p.join(", "))}.`:`${esc(N)} nei <b>contenitori ${B.l}</b> (${uses[id]*2}), ancora vuoti${B.tot>1?": lascia spazio per il resto":""}.`;
+  p.push(nome.toLowerCase());if(p.length===B.tot)s+=` <b>${B.l} completi.</b>${A.length?" Quando lo mangi aggiungi: "+esc(A.join(", "))+".":""}`;return pacco(s)};
+ // Colazioni, spuntini e basi delle cene
+ const altro=(r,t)=>{
+  if(r.t==="d"){const x=t.x,g=gq(W.d.indexOf(r.id)),cong=/congel/i.test(r.pt[x][2]);
+   return pacco(`${r.id==="D15"?"Pollo in una ciotola coperta, tzatziki in un vasetto":r.id==="D14"&&x===1?"Un vasetto":"Un contenitore solo, senza dividere"}: cena di ${g}, in <b>${cong?"freezer":"frigo"}</b>.`)}
+  const {fr,ff}=dove(r.id);if(r.id==="B8")return pacco("Un barattolo chiuso, fuori dal frigo: "+fr.join(" e ")+".");
+  if(t.f===5&&!r.pz)return pacco(`${uses[r.id]*2} barattoli, uno a testa: ${[...fr,...ff].join(" e ")}, in <b>frigo</b>.`);
+  if(r.id==="S3")return pacco(`Hummus in vasetti piccoli, uno a testa per volta. ${fr.length?`Per ${fr.join(" e ")} mettili in un contenitore con i bastoncini di verdura, in <b>frigo</b>. `:""}${ff.length?`Per ${ff.join(" e ")} solo l'hummus, in <b>freezer</b>.`:""}`);
+  return pacco((fr.length?`Un contenitore per ${fr.join(" e ")}, in <b>frigo</b>.`:"")+(ff.length?` L'altra metà in un sacchetto, in <b>freezer</b>, per ${ff.join(" e ")}.`:""))};
  const tasks=[];Object.keys(uses).forEach(id=>(BY[id].pt||[]).forEach((t,n)=>tasks.push({f:t[0],m:t[1],tx:ptx(BY[id],t,uses[id]),c:t[3],ex:t[2],x:n,id,k:`mp2-p${b}-${id}-${n}`})));
  // Stesso cereale in più piatti: una pentola sola
  Object.keys(COME).forEach(c=>{const g=tasks.filter(t=>t.c===c);if(!g.length)return;const p=g[0];p.gr=g;p.m=Math.max(...g.map(t=>t.m));
@@ -506,25 +541,28 @@ function vPrep(){
  const doneN=tasks.filter(t=>get(t.k)==="1").length;
  let h=`<h2>Meal prep</h2>${weekPills()}<div class="sum"><div class="hl"><small>Martedì ${esc(fmt(day,{day:"numeric",month:"long"}))}</small><b>≈ ${Math.floor(est/60)} h ${String(est%60).padStart(2,"0")}</b></div><div><small>Passaggi fatti</small><b>${doneN} di ${tasks.length}</b></div></div>
  <p class="sub">Accendi subito il forno e metti sul fuoco le pentole di cereali e legumi: mentre cuociono lavori il resto. I grammi sono <b>da crudo e già puliti</b>, per tutti e due insieme. Cuoci tutto in una volta, poi dividi <b>da cotto</b> con i pesi nel riquadro ⚖️. Se la tua bilancia dice un altro numero, scrivilo: le porzioni si ricalcolano.</p>${syncNote()}`;
+ h+=`<div class="card"><b>📦 Prima di cominciare: i contenitori</b><p class="note" style="margin:4px 0 8px">Scrivi la lettera sul coperchio. Ogni pezzo appena cotto lo metti direttamente qui dentro: niente ciotole in mezzo.</p>${Object.keys(BOX).map(id=>{const {fr,ff}=dove(id);return `<p style="margin:0 0 8px"><b>${BOX[id].l} · ${esc(BY[id].n)}</b><br><span class="note">${uses[id]*2} contenitori, uno a testa per: ${[...fr.map(g=>"🧊 "+g),...ff.map(g=>"❄️ "+g)].join(" · ")}</span></p>`}).join("")}<p class="note" style="margin:0">In tutto ${Object.keys(BOX).reduce((a,id)=>a+uses[id]*2,0)} per i pranzi. 🧊 frigo, ❄️ freezer${W.propria?".":" per la settimana prossima: così ogni giorno mangi un piatto diverso senza cucinare di più."}</p></div>`;
  let n=0;[1,2,3,4,5,6].forEach(f=>{const ts=tasks.filter(t=>t.f===f);if(!ts.length)return;
   h+=`<p class="ph">${FASI[f]}</p>`+ts.map(t=>{n++;const on=get(t.k)==="1",u=uses[t.id],r=BY[t.id],k=kK();
-   const cp=coperti(r),riga=(i,tot,g)=>`<span class="gq"><b>${EMO[i]||"•"} ${esc(nomeC(i))}${i==="olio"?", in tutto per questo piatto":""}: ${esc(exactT(i,tot))}</b>${g?`<br>Fede ${esc(exactT(i,g))}${u>1?" × "+u:""} · Katia ${esc(exactT(i,g*k))}${u>1?" × "+u:""}`:""}</span>`;
+   const nu=i=>fresco(r,i)?CU[t.id].q.length:u,cp=coperti(r),riga=(i,tot,g)=>`<span class="gq"><b>${EMO[i]||"•"} ${esc(nomeC(i))}${i==="olio"?", in tutto per questo piatto":""}: ${esc(exactT(i,tot))}</b>${g?`<br>Fede ${esc(exactT(i,g))}${nu(i)>1?" × "+nu(i):""} · Katia ${esc(exactT(i,g*k))}${nu(i)>1?" × "+nu(i):""}`:""}</span>`;
    let gr="",nomi=esc(r.n);
    if(t.gr){const q=x=>ings(BY[x.id]).find(([i])=>i===t.c)[1];
-    gr=riga(t.c,t.gr.reduce((a,x)=>a+q(x)*uses[x.id]*(1+k),0))+dv(`${b}-cer-${t.c}`,nomeC(t.c),t.gr.map(x=>{const R=BY[x.id],g=q(x)*COTTO[t.c];return{l:t.gr.length>1||R.t==="d"?(R.t==="d"?"Cena di "+giornoDi(x.id)+": ":"Pranzo: ")+R.n+(t.gr.length>1&&(R.t!=="d"||/congel/.test(x.ex))&&x.ex?". "+x.ex:""):"",f:g,k:g*k,n:uses[x.id],t:R.t==="d"}}));
+    gr=riga(t.c,t.gr.reduce((a,x)=>a+q(x)*uses[x.id]*(1+k),0))+dv(`${b}-cer-${t.c}`,nomeC(t.c),t.gr.map(x=>{const R=BY[x.id],g=q(x)*COTTO[t.c];return{l:t.gr.length>1||R.t==="d"?(R.t==="d"?"Cena di "+giornoDi(x.id)+": ":"Contenitori "+BOX[x.id].l+": ")+R.n+(t.gr.length>1&&(R.t!=="d"||/congel/.test(x.ex))&&x.ex?". "+x.ex:""):"",f:g,k:g*k,n:uses[x.id],t:R.t==="d"}}))+t.gr.map(x=>BOX[x.id]?metti(x.id,nomeC(t.c)):altro(BY[x.id],x)).join("");
     if(t.gr.length>1)nomi="Una pentola sola per "+t.gr.length+" piatti"}
-   else{gr=stepIng(r,t.tx).map(([i,g])=>riga(i,g*u*(1+k),i!=="olio"&&(!cp.has(i)&&r.t!=="d"||r.carneOk)?g:0)).join("");
-    if(r.pz&&r.pz[3]===t.x)gr+=dvPezzi(r,u);
-    if(r.t!=="d")gr+=parti(r).map((p,x)=>p.s===t.x&&!p.c?dv(`${b}-${r.id}-${x}`,p.n,[{f:p.g,k:p.g*k,n:u}]):"").join("")}
+   else{gr=stepIng(r,t.tx).map(([i,g])=>riga(i,g*nu(i)*(1+k),i!=="olio"&&(!cp.has(i)&&r.t!=="d"||r.carneOk)?g:0)).join("");
+    const fatti=[];if(r.pz&&r.pz[3]===t.x){gr+=dvPezzi(r,u);fatti.push(r.pz[2])}
+    if(r.t!=="d")gr+=parti(r).map((p,x)=>p.s===t.x&&!p.c?(fatti.push(p.n),dv(`${b}-${r.id}-${x}`,p.n,[{f:p.g,k:p.g*k,n:u}])):"").join("");
+    if(BOX[r.id])gr+=fatti.map(x=>metti(r.id,x)).join("");else if(t.x===0||r.t==="d")gr+=altro(r,t)}
    return `<div class="step ${on?"done":""}"><input type="checkbox" data-k="${t.k}" ${on?"checked":""} aria-label="Fatto"><span><span class="tx"><span class="mn">${n}. ${t.m?t.m+" min":"insieme"}</span> ${esc(t.tx)}</span>${gr}<small>${nomi}</small></span></div>`}).join("")});
- const fin=["Riso e cereali per primi: allargali su un piatto largo e mettili in frigo o in freezer entro 1 ora.","Dividi tutto in contenitori bassi, aperti, per 20-30 minuti. Entro 2 ore dalla cottura tutto deve essere in frigo o in freezer.","Freezer stasera stessa, non tra qualche giorno: lascia un dito di spazio, chiudi e scrivi giorno e F o K. Non impilarli finché non sono duri."];
+ const fin=["Lascia i contenitori aperti 20-30 minuti, così il vapore esce. Se a uno con il riso manca ancora un pezzo dopo un'ora, mettilo intanto in frigo senza coperchio.","Entro 2 ore dalla cottura tutto deve essere chiuso, in frigo o in freezer.","Freezer stasera stessa, non tra qualche giorno: lascia un dito di spazio, chiudi e scrivi giorno e F o K. Non impilarli finché non sono duri."];
  h+=`<p class="ph">Alla fine: raffredda e conserva</p>`+fin.map((s,x)=>`<label class="step"><input type="checkbox"><span class="tx"><span class="mn">${n+1+x}.</span> ${s}</span></label>`).join("");
- const fz={frigo:[],freezer:[]};
+ const fz={frigo:[],freezer:[],gia:[]},lt=id=>(BOX[id]?BOX[id].l+" · ":"")+BY[id].n;
  for(let d=0;d<7;d++)slotsOf(W,d).forEach(id=>{const r=BY[id];if(!r)return;
-  if(prepped(r))(d<=3||!r.fz?fz.frigo:fz.freezer).push(GIORNI[d].slice(0,3)+": "+r.n+(d>3&&r.fz&&CONGELA[id]?". "+CONGELA[id]:""));
+  if(prepped(r)){if(d>=4&&scorta(b,id))fz.gia.push(GIORNI[d].slice(0,3)+": "+r.n);else(d<=3||!r.fz?fz.frigo:fz.freezer).push(GIORNI[d].slice(0,3)+": "+(id==="B8"?"granola, nel barattolo fuori dal frigo":lt(id))+(d>3&&r.fz&&CONGELA[id]?". "+CONGELA[id]:""))}
   else if(r.t==="d"&&r.pt&&r.pt.some(t=>/ongel/.test(t[2])))fz.freezer.push(GIORNI[d].slice(0,3)+": "+r.n+" (parte pronta)");
   rawMeat(r,d).forEach(i=>fz.freezer.push(GIORNI[d].slice(0,3)+": "+ING[i][0].toLowerCase()+" crudo per "+r.n+", "+g1(ings(r).find(([x])=>x===i)[1]*(1+kK()))+" in un sacchetto piatto"))});
- h+=`<h3>Dove va ogni contenitore</h3><div class="store"><div class="card" style="margin:0"><b>Frigo</b><ul>${fz.frigo.map(s=>`<li>${esc(s)}</li>`).join("")}</ul></div><div class="card" style="margin:0"><b>Freezer</b><ul>${fz.freezer.map(s=>`<li>${esc(s)}</li>`).join("")}</ul><p class="note" style="margin:6px 0 0">La sera prima si spostano in frigo: te lo ricorda la schermata Oggi.</p></div></div>`;
+ Object.keys(CU).forEach(id=>CU[id].p.forEach(d=>fz.freezer.push(gp(d).replace(/^./,c=>c.toUpperCase())+": "+lt(id)+". "+(CONGELA[id]||""))));
+ h+=`<h3>Dove va ogni contenitore</h3><div class="store"><div class="card" style="margin:0"><b>Frigo</b><ul>${fz.frigo.map(s=>`<li>${esc(s)}</li>`).join("")}</ul></div><div class="card" style="margin:0"><b>Freezer</b><ul>${fz.freezer.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>${fz.gia.length?`<b>Già nel freezer dalla settimana scorsa</b><ul>${fz.gia.map(s=>"<li>"+esc(s)+"</li>").join("")}</ul>`:""}<p class="note" style="margin:6px 0 0">La sera prima si spostano in frigo: te lo ricorda la schermata Oggi.</p></div></div>`;
  return h;
 }
 function vRicette(){
