@@ -326,6 +326,10 @@ function lunchWho(d,r){
  const k=S.casaK.length?(S.casaK.includes(d)?"Katia a casa":"Katia in schiscetta"):"Katia: schiscetta (giorni liberi da impostare)";
  return f+" · "+k;
 }
+// Carne cruda delle cene da sabato in poi: comprata martedì, va congelata subito
+const CRUDA=["pollo","tacchino","macinato","manzo"];
+const rawMeat=(r,d)=>r&&r.t==="d"&&d>=4&&!r.carneOk?CRUDA.filter(i=>r.ing.some(([x])=>x===i)):[];
+const heatNote=(r,f)=>r.t==="p"&&/freezer/.test(f)?`<p class="note" style="margin:0 0 8px">Se lo scaldi: un cucchiaio d'acqua, coperchio socchiuso e microonde finché fuma anche al centro. Una volta sola, e non si ricongela.</p>`:"";
 function tonight(){
  const n=info(add(cur,1));if(!n)return [];
  const W=SETTIMANE[n.w],out=[];
@@ -333,6 +337,7 @@ function tonight(){
  slotsOf(W,n.d).forEach(id=>{const r=BY[id];if(!r)return;
   if(prepped(r)&&r.fz&&n.d>=4)out.push(`Dal freezer al frigo: ${r.n}`);
   if(r.t==="d"&&r.pt&&r.pt.some(t=>/ongel/.test(t[2]))&&n.d>=4)out.push(`Dal freezer al frigo la parte pronta di: ${r.n}`);
+  rawMeat(r,n.d).forEach(i=>out.push(`Dal freezer al frigo, su un piatto: ${ING[i][0].toLowerCase()} per ${r.n}`));
   if(/sera prima/.test(r.cons))out.push(`${r.n}: ${r.cons.split(":").pop().trim()}`);
   r.oggi.forEach(s=>{if(/sera prima|la notte/i.test(s)&&!/colare/.test(s))out.push(s.replace(/^La sera prima:?\s*/i,"").replace(/^./,c=>c.toUpperCase()))})});
  if(n.d>0&&n.d<6)out.push("Prepara le schiscette e gli spuntini nella borsa frigo.");
@@ -344,7 +349,7 @@ function mealCard(id,t,d){
  if(id==="X")return `<article class="meal x">${head("🍕","Cena · sgarro")}<h4>Lunedì sera è libero</h4><p style="margin:0 0 8px">Pizzeria, sushi o quello che vi va. Se restate a casa, ecco i classici rifatti leggeri:</p><div class="row">${RICETTE.filter(r=>r.t==="x").map(r=>`<button class="lnk" data-r="${r.id}">${esc(r.n)}</button>`).join("")}</div></article>`;
  const r=BY[id],mF=mac(r),mK=mac(r,kK()),f=from(r,d);
  return `<article class="meal ${CLS[r.t]}">${head(SLOTEMO[t],t==="p"?TIPO[r.t]:PASTO[t],`<span class="kc">Fede <b>${Math.round(mF.k)}</b> · Katia <b>${Math.round(mK.k)}</b> kcal</span>`)}
- <h4>${esc(r.n)}</h4>${t==="p"?`<p class="who">${esc(lunchWho(d,r))}</p>`:""}${f?`<span class="from">${f==="Dal frigo"?"🧊 ":"❄️ "}${f}</span>`:""}
+ <h4>${esc(r.n)}</h4>${t==="p"?`<p class="who">${esc(lunchWho(d,r))}</p>`:""}${f?`<span class="from">${f==="Dal frigo"?"🧊 ":"❄️ "}${f}</span>`:""}${heatNote(r,f)}
  <ol>${r.oggi.map(s=>`<li>${esc(s)}</li>`).join("")}</ol><div class="row" style="justify-content:space-between"><button class="lnk" data-r="${id}">Dosi e ricetta</button>${postLink(r)}</div></article>`;
 }
 function dayTot(W,d){const F={k:0,p:0};slotsOf(W,d).forEach(id=>{if(id==="X")return;const m=mac(BY[id]);F.k+=m.k;F.p+=m.p});return F}
@@ -430,11 +435,13 @@ function vPrep(){
   h+=`<p class="ph">${FASI[f]}</p>`+ts.map(t=>{n++;const on=get(t.k)==="1",u=uses[t.id],r=BY[t.id],k=kK();
    const gr=stepIng(r,t.tx).map(([i,g])=>`<span class="gq"><b>${EMO[i]||"•"} ${esc(ING[i][0].split(" (")[0].replace(" europeo a chicco lungo",""))}: ${esc(exactT(i,g*u*(1+k)))}</b><br>Fede ${esc(exactT(i,g))} × ${u} · Katia ${esc(exactT(i,g*k))} × ${u}</span>`).join("");
    return `<div class="step ${on?"done":""}"><input type="checkbox" data-k="${t.k}" ${on?"checked":""} aria-label="Fatto"><span><span class="tx"><span class="mn">${n}. ${t.m?t.m+" min":"insieme"}</span> ${esc(t.tx)}</span>${gr}<small>${esc(r.n)}</small></span></div>`}).join("")});
- h+=`<p class="ph">Alla fine</p><label class="step"><input type="checkbox"><span class="tx"><span class="mn">${n+1}. 20 min</span> Fai intiepidire (massimo 2 ore fuori dal frigo), porziona e scrivi sul coperchio il giorno e F o K.</span></label>`;
+ const fin=["Riso e cereali per primi: allargali su un piatto largo e mettili in frigo o in freezer entro 1 ora.","Dividi tutto in contenitori bassi, aperti, per 20-30 minuti. Entro 2 ore dalla cottura tutto deve essere in frigo o in freezer.","Freezer stasera stessa, non tra qualche giorno: lascia un dito di spazio, chiudi e scrivi giorno e F o K. Non impilarli finché non sono duri."];
+ h+=`<p class="ph">Alla fine: raffredda e conserva</p>`+fin.map((s,x)=>`<label class="step"><input type="checkbox"><span class="tx"><span class="mn">${n+1+x}.</span> ${s}</span></label>`).join("");
  const fz={frigo:[],freezer:[]};
  for(let d=0;d<7;d++)slotsOf(W,d).forEach(id=>{const r=BY[id];if(!r)return;
-  if(prepped(r))(d<=3||!r.fz?fz.frigo:fz.freezer).push(GIORNI[d].slice(0,3)+": "+r.n);
-  else if(r.t==="d"&&r.pt&&r.pt.some(t=>/ongel/.test(t[2])))fz.freezer.push(GIORNI[d].slice(0,3)+": "+r.n+" (parte pronta)")});
+  if(prepped(r))(d<=3||!r.fz?fz.frigo:fz.freezer).push(GIORNI[d].slice(0,3)+": "+r.n+(d>3&&r.fz&&CONGELA[id]?". "+CONGELA[id]:""));
+  else if(r.t==="d"&&r.pt&&r.pt.some(t=>/ongel/.test(t[2])))fz.freezer.push(GIORNI[d].slice(0,3)+": "+r.n+" (parte pronta)");
+  rawMeat(r,d).forEach(i=>fz.freezer.push(GIORNI[d].slice(0,3)+": "+ING[i][0].toLowerCase()+" crudo per "+r.n+", "+g1(ings(r).find(([x])=>x===i)[1]*(1+kK()))+" in un sacchetto piatto"))});
  h+=`<h3>Dove va ogni contenitore</h3><div class="store"><div class="card" style="margin:0"><b>Frigo</b><ul>${fz.frigo.map(s=>`<li>${esc(s)}</li>`).join("")}</ul></div><div class="card" style="margin:0"><b>Freezer</b><ul>${fz.freezer.map(s=>`<li>${esc(s)}</li>`).join("")}</ul><p class="note" style="margin:6px 0 0">La sera prima si spostano in frigo: te lo ricorda la schermata Oggi.</p></div></div>`;
  h+=`<h3>Tabelle complete per ricetta</h3><p class="sub">Solo se ti servono: tutti gli ingredienti, con il peso da cotto per riempire i contenitori.</p>`+Object.keys(uses).filter(id=>BY[id].pt&&BY[id].pt.length).map(id=>gramTable(id,uses[id]).replace('<details class="aisle" open','<details class="aisle"')).join("");
  return h;
@@ -475,6 +482,7 @@ function openR(id){
  <tr><td><b>Totale</b></td><td class="n">${Math.round(mF.k)} kcal<br><span class="note">P ${Math.round(mF.p)} · C ${Math.round(mF.c)} · G ${Math.round(mF.f)}</span></td><td class="n">${Math.round(mK.k)} kcal<br><span class="note">P ${Math.round(mK.p)} · C ${Math.round(mK.c)} · G ${Math.round(mK.f)}</span></td></tr></tbody></table>
  <p class="note">Grammi a crudo, a occhio: va bene anche il 10% in più o in meno. Sale, pepe e spezie a piacere.</p>
  ${r.pt&&r.pt.length?`<h3>Martedì, nel meal prep</h3><ol>${r.pt.map(t=>`<li>${esc(t[2])}</li>`).join("")}</ol>`:""}
+ ${r.fz&&CONGELA[r.id]?`<h3>Nel freezer</h3><p style="margin:0 0 10px">${esc(CONGELA[r.id])}</p>`:""}
  <h3>${r.t==="x"?"Procedimento":"Il giorno stesso"}</h3><ol>${r.oggi.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>`;
  CW=cw0;showS();
 }
