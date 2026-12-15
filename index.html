@@ -111,7 +111,7 @@ details.aisle summary small{font:600 13px Inter,sans-serif;color:var(--mut)}
 .ph{font:800 17px Archivo,sans-serif;font-stretch:82%;margin:18px 0 0;color:var(--mut)}
 .store{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
 .store ul{margin:6px 0 0;padding-left:18px;font-size:15px}
-input[type=search],input[type=date],input[type=number]{font:16px Inter,sans-serif;min-height:48px;padding:0 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--sf);color:var(--ink);width:100%}
+input[type=search],input[type=date],input[type=number],input[type=text],select{font:16px Inter,sans-serif;min-height:48px;padding:0 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--sf);color:var(--ink);width:100%}
 .rl{display:flex;flex-direction:column;gap:8px}
 .rr{display:flex;gap:12px;align-items:center;background:var(--sf);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%;min-height:64px}
 .rr .bx{width:8px;align-self:stretch;border-radius:4px;flex:none;background:var(--c)}
@@ -132,6 +132,10 @@ input[type=search],input[type=date],input[type=number]{font:16px Inter,sans-seri
 .dchk label{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:999px;padding:8px 12px;font-weight:600;font-size:14px;min-height:44px;background:var(--sf)}
 .dchk input{width:20px;height:20px;margin:0;accent-color:var(--g)}
 .note{font-size:14px;color:var(--mut)}
+.xr{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.xr input{flex:1 1 110px;width:auto;min-width:0}.xr select{flex:1 1 130px;width:auto;min-width:0}.xr button{flex:1 1 100%}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0 2px}.chips button{padding:0 14px;font-size:14px}
+.drow{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line)}.drow .nm{flex:1;min-width:0;overflow-wrap:anywhere}.drow .nm small{display:block;font-size:13px;line-height:1.35;color:var(--mut)}
+.seg{display:flex;flex:none;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}.seg button{border:0;border-radius:0;padding:0 12px;font-size:14px;background:none;color:var(--mut)}.seg button.on{background:var(--g);color:#fff}.seg button.no{background:var(--line);color:var(--ink)}
 .chkr{display:flex;align-items:stretch;border-top:1px solid var(--line)}
 .chkr .chk{flex:1;min-width:0;border-top:0;padding-right:8px}
 .chk .nm{flex:1;min-width:0}
@@ -196,7 +200,8 @@ const TCOL={c:"var(--col)",p:"var(--pra)",h:"var(--pra)",s:"var(--spu)",d:"var(-
 const SLOTS=[["c","Colazione"],["m","Spuntino"],["p","Pranzo"],["s","Merenda"],["d","Cena"]];
 const PASTO={c:"Colazione",m:"Spuntino di metà mattina",s:"Merenda del pomeriggio",d:"Cena"};
 const FASI={1:"Sul fuoco: cereali e legumi",2:"Forno",3:"Fornelli",4:"Friggitrice ad aria",5:"Colazioni e snack",6:"Salse, marinature e crudo"};
-const AISLES=["Frutta e verdura","Carne","Pesce","Latticini e uova","Pane e cereali","Surgelati","Dispensa"];
+const AISLES=["Frutta e verdura","Carne","Pesce","Latticini e uova","Pane e cereali","Surgelati","Dispensa","Spezie e aromi","Altro cibo","Casa e cucina","Pulizia","Igiene","Altro"];
+const REP_X=["Altro cibo","Pulizia","Igiene","Casa e cucina","Altro"];
 const DEF={start:"2026-12-15",ticket:25,sconto:10,k:70,budget:600,casaF:[0,6],casaK:[]};
 let S=JSON.parse(JSON.stringify(DEF));
 try{const o=JSON.parse(localStorage.getItem("mp2-set")||"{}");Object.assign(S,o)}catch(e){}
@@ -206,6 +211,7 @@ let DB=null,live=false,CHK={};
 const lget=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lput=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const get=k=>live?(CHK[k]?"1":"0"):lget(k);
+const raw=k=>live?(k in CHK?(CHK[k]?"1":"0"):null):lget(k);
 const put=(k,v)=>{lput(k,v);if(!DB)return;CHK[k]=v==="1";DB.doc("spunte/"+k).set({on:v==="1",t:Date.now()}).catch(()=>{})};
 const syncNote=()=>`<p class="note" style="margin:0 0 12px">${live?"Spunte condivise: Fede e Katia vedono le stesse.":"Spunte salvate solo su questo telefono (connessione al salvataggio condiviso in corso)."}</p>`;
 const kK=()=>S.k/100;
@@ -313,7 +319,7 @@ function pic(r,o={}){
  const st=`--a:${100+h%120}deg;--px:${(h%7-3)}cqw;--py:${(h%5-2)}cqw`;
  return `<div class="pic ${CLS[r.t]}" style="${st}" ${o.attr||""}><div class="plate"><span class="e e1">${e[0]}</span><span class="e e2">${e[1]}</span><span class="e e3">${e[2]}</span></div><span class="side s1">${e[3]}</span><span class="side s2">${e[4]}</span>${o.badge?`<span class="badge">${esc(o.badge)}</span>`:""}${o.title?`<span class="ttl">${esc(r.n)}</span>`:""}${o.heart?`<span class="heart">♥</span>`:""}</div>`;
 }
-const AEMO={"Frutta e verdura":"🥦","Carne":"🥩","Pesce":"🐟","Latticini e uova":"🥚","Pane e cereali":"🍞","Surgelati":"🧊","Dispensa":"🫙"};
+const AEMO={"Frutta e verdura":"🥦","Carne":"🥩","Pesce":"🐟","Latticini e uova":"🥚","Pane e cereali":"🍞","Surgelati":"🧊","Dispensa":"🫙","Spezie e aromi":"🌿","Altro cibo":"🛒","Casa e cucina":"🍽️","Pulizia":"🧽","Igiene":"🧴","Altro":"📦"};
 const liked=id=>get("mp2-like-"+id)==="1";
 const IC={heart:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-9.2-8.6C1.2 8.2 3 4.5 6.6 4.5c2.1 0 3.4 1.2 4.4 2.6 1-1.4 2.3-2.6 4.4-2.6 3.6 0 5.4 3.7 3.8 6.9C19 15.6 12 20 12 20z"/></svg>`,book:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>`,list:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>`};
 
@@ -394,29 +400,72 @@ function vMenu(){
 function totals(weeks,filter){const tot={},m=1+kK();weeks.forEach(w=>{const W=SETTIMANE[w];for(let d=0;d<7;d++)slotsOf(W,d).forEach(id=>{if(id==="X")return;ings(BY[id],w).forEach(([i,g])=>{if(filter(i))tot[i]=(tot[i]||0)+g*m})})});return tot}
 const isM=i=>MESE.includes(i);
 const cost=t=>Object.entries(t).reduce((a,[i,g])=>a+g*ING[i][5]/1000,0)*1.08;
-function listHTML(tot,key){
- const groups={};Object.entries(tot).forEach(([i,g])=>(groups[ING[i][6]]=groups[ING[i][6]]||[]).push([i,g]));
- return AISLES.filter(a=>groups[a]).map(a=>{const its=groups[a].sort((x,y)=>ING[x[0]][0].localeCompare(ING[y[0]][0]));
-  const done=its.filter(([i])=>get(`${key}-${i}`)==="1").length;
-  return `<details class="aisle" open><summary>${AEMO[a]||""} ${a}<small>${done}/${its.length}</small></summary>${its.map(([i,g])=>{const k=`${key}-${i}`,on=get(k)==="1";return `<div class="chkr"><label class="chk ${on?"done":""}"><input type="checkbox" data-k="${k}" ${on?"checked":""}><span class="em">${EMO[i]||"•"}</span><span class="nm">${esc(ING[i][0])}${frName(i)?`<small lang="fr">${esc(frName(i))}</small>`:""}${FR[i]&&FR[i][2]?`<small>Se manca: ${esc(FR[i][2])}</small>`:""}</span><span class="q">${esc(buy(i,g))}</span></label><button class="inf" data-i="${i}" aria-label="${esc(ING[i][0])}: formato e alternative">i</button></div>`}).join("")}</details>`}).join("");
+// ---- Dispensa: ogni prodotto che dura ha uno stato condiviso, "ce l'ho" o "manca" ----
+const casaRaw=id=>{const v=raw("mp2-casa-"+id);return v==null&&raw("mp2-m0-"+id)==="1"?"1":v};
+const casa=id=>casaRaw(id)==="1";
+const setCasa=(id,on)=>put("mp2-casa-"+id,on?"1":"0");
+// Prodotti aggiunti a mano: nome, quantità e reparto stanno dentro la chiave, così si salvano come le spunte
+const toHex=s=>[...new TextEncoder().encode(s)].map(x=>x.toString(16).padStart(2,"0")).join("");
+const fromHex=x=>{try{return new TextDecoder().decode(new Uint8Array((x.match(/../g)||[]).map(p=>parseInt(p,16))))}catch(e){return ""}};
+function extras(){
+ let ks=[];if(live)ks=Object.keys(CHK).filter(k=>k.startsWith("mp2-x-")&&CHK[k]);
+ else try{ks=Object.keys(localStorage).filter(k=>k.startsWith("mp2-x-")&&localStorage.getItem(k)==="1")}catch(e){}
+ return ks.map(k=>{const [rep,nome,q]=fromHex(k.slice(6)).split("|");return nome?{id:k.slice(4),key:k,nome,q:q||"",rep:REP_X.includes(rep)?rep:"Altro",x:true}:null}).filter(Boolean).sort((p,q)=>p.nome.localeCompare(q.nome));
+}
+const norm=s=>s.trim().toLowerCase();
+function addExtra(nome,q,rep){
+ const cl=s=>s.replace(/[|\s]+/g," ").trim();nome=cl(nome).slice(0,40);q=cl(q||"").slice(0,20);if(!nome)return "";
+ const old=catalogo().find(p=>norm(p.nome)===norm(nome)&&(!p.x||p.q===q));
+ if(old){setCasa(old.id,false);return "Nella lista: "+old.nome}
+ const k="mp2-x-"+toHex((REP_X.includes(rep)?rep:"Altro")+"|"+nome+"|"+q);put(k,"1");setCasa(k.slice(4),false);return "Nella lista: "+nome}
+function delExtra(k){try{localStorage.removeItem(k);localStorage.removeItem("mp2-casa-"+k.slice(4))}catch(e){}
+ if(DB)[k,"mp2-casa-"+k.slice(4)].forEach(x=>{delete CHK[x];DB.doc("spunte/"+x).delete().catch(()=>{})})}
+const testo=r=>(r.pt.map(t=>t[2]).join(" ")+" "+r.oggi.join(" ")+" "+(CONGELA[r.id]||"")).toLowerCase();
+const usaAroma=(r,id)=>{const w=AROMI[id][4];return w!=="*"&&new RegExp("(^|[^a-zà-ù])"+w).test(id==="paprika"?testo(r).replace(/paprika affumicata/g,""):testo(r))};
+const aromiDi=r=>Object.keys(AROMI).filter(id=>usaAroma(r,id));
+function catalogo(){
+ const ms=totals([0,1,2,3],isM);
+ return [...Object.keys(ms).map(i=>({id:i,nome:ING[i][0],fr:frName(i),alt:(FR[i]||[])[2],rep:ING[i][6],q:buy(i,ms[i]),em:EMO[i],ing:true})),
+  ...Object.entries(AROMI).map(([id,[nome,fr,rep,alt]])=>({id:"z-"+id,nome,fr,rep,alt,q:""})),...extras()];
+}
+// Cosa comprare nella settimana: fresco + quello che dura e manca in casa
+function listaSpesa(){
+ const b=blockFor(selW),wk=totals([selW],i=>!isM(i)),serve=new Set(Object.keys(totals([selW],isM)));
+ const rs=[];for(let d=0;d<7;d++)slotsOf(SETTIMANE[selW],d).forEach(id=>{if(BY[id])rs.push(BY[id])});
+ Object.keys(AROMI).forEach(id=>{if(AROMI[id][4]==="*"||rs.some(r=>usaAroma(r,id)))serve.add("z-"+id)});
+ const fresco=Object.entries(wk).map(([i,g])=>({id:i,nome:ING[i][0],fr:frName(i),alt:(FR[i]||[])[2],rep:ING[i][6],q:buy(i,g),em:EMO[i],ing:true,k:`mp2-w${b}-${i}`}));
+ const dura=catalogo().filter(p=>{const c=casaRaw(p.id);return c==="1"?get(`mp2-w${b}-${p.id}`)==="1":c==="0"||p.x||serve.has(p.id)}).map(p=>({...p,k:`mp2-w${b}-${p.id}`,c:p.id}));
+ return [...fresco,...dura];
+}
+const presa=p=>p.c?casa(p.c):get(p.k)==="1";
+const perReparto=(L,f)=>AISLES.filter(a=>L.some(p=>p.rep===a)).map(a=>f(a,L.filter(p=>p.rep===a).sort((x,y)=>x.nome.localeCompare(y.nome)))).join("");
+const nomeHTML=p=>`<span class="nm">${esc(p.nome)}${p.fr?`<small lang="fr">${esc(p.fr)}</small>`:""}${p.alt?`<small>Se manca: ${esc(p.alt)}</small>`:""}</span>`;
+let XF={n:"",q:"",r:REP_X[1]},xMsg="",soloManca=false;
+function formExtra(){return `<form id="xf" class="card"><label class="fld" for="xn" style="margin:0"><b>Aggiungi alla spesa</b><input id="xn" type="text" maxlength="40" autocomplete="off" placeholder="Detersivo, caffè, quello che serve" value="${esc(XF.n)}"></label>
+ <div class="xr"><input id="xq" type="text" maxlength="20" autocomplete="off" placeholder="Quantità" aria-label="Quantità, facoltativa" value="${esc(XF.q)}"><select id="xc" aria-label="Reparto">${REP_X.map(x=>`<option ${x===XF.r?"selected":""}>${x}</option>`).join("")}</select><button class="pri" type="submit">Aggiungi</button></div>
+ <p class="note" id="xm" role="status" style="margin:8px 0 0">${esc(xMsg)}</p>
+ <details style="margin-top:4px"><summary class="lnk" style="--c:var(--pra);display:flex;align-items:center;min-height:44px">Idee per la casa</summary><div class="chips">${IDEE.map(([n],x)=>`<button type="button" data-idea="${x}">${esc(n)}</button>`).join("")}</div></details></form>`}
+function vDispensa(){
+ const C=catalogo(),ho=C.filter(p=>casa(p.id)).length,L=soloManca?C.filter(p=>!casa(p.id)):C;
+ return `<p class="sub">Segna cosa hai in casa. Quello che manca finisce nella lista della spesa quando serve, o subito se tocchi «Manca». Quando spunti un prodotto nella lista, qui diventa «Ce l'ho».</p>${syncNote()}
+ <div class="pills"><button class="${soloManca?"":"on"}" data-fm="0">Tutto · ${C.length}</button><button class="${soloManca?"on":""}" data-fm="1">Manca · ${C.length-ho}</button></div>`+
+ (perReparto(L,(a,its)=>`<details class="aisle" open><summary>${AEMO[a]||""} ${a}<small>${its.filter(p=>casa(p.id)).length}/${its.length}</small></summary>${its.map(p=>{const c=casa(p.id);return `<div class="drow"><span class="nm">${esc(p.nome)}${p.fr?`<small lang="fr">${esc(p.fr)}</small>`:""}${p.q?`<small>${p.ing?"Per 4 settimane: ":""}${esc(p.q)}</small>`:""}${p.x?`<button class="lnk" style="--c:var(--mut);font-size:14px;min-height:44px" data-xd="${p.key}">Elimina</button>`:""}</span><span class="seg" role="group" aria-label="${esc(p.nome)}"><button data-h="${p.id}" aria-pressed="${c}" class="${c?"on":""}">Ce l'ho</button><button data-nh="${p.id}" aria-pressed="${!c}" class="${c?"":"no"}">Manca</button></span></div>`}).join("")}</details>`)||`<div class="card">Non manca niente: la dispensa è a posto.</div>`);
 }
 function vSpesa(){
  CW=selW;
  const b=blockFor(selW),day=bStart(b);
- const wk=totals([selW],i=>!isM(i)),ms=totals([0,1,2,3],isM);
- const cw=cost(wk),cm=cost(ms),month=cw*4+cm;
+ let h=`<h2>Spesa</h2><div class="pills"><button class="${smode==="sett"?"on":""}" data-sm="sett">Da comprare</button><button class="${smode==="mese"?"on":""}" data-sm="mese">Dispensa</button></div>`;
+ if(smode==="mese")return h+vDispensa();
+ const L=listaSpesa();
+ h+=weekPills()+formExtra()+`<p class="sub">Martedì ${esc(fmt(day,{day:"numeric",month:"long"}))}, per due persone: il fresco della settimana, più spezie, dispensa e prodotti per la casa che mancano. Se una cosa ce l'hai già, spuntala: la ritrovi in <b>Dispensa</b>. Se trovi un formato diverso, tocca la <b>i</b> e scrivi i grammi.</p>${syncNote()}`+
+ perReparto(L,(a,its)=>`<details class="aisle" open><summary>${AEMO[a]||""} ${a}<small>${its.filter(presa).length}/${its.length}</small></summary>${its.map(p=>{const on=presa(p);return `<div class="chkr"><label class="chk ${on?"done":""}"><input type="checkbox" data-k="${p.k}" ${p.c?`data-c="${p.c}"`:""} ${on?"checked":""}><span class="em">${p.em||AEMO[a]||"•"}</span>${nomeHTML(p)}<span class="q">${esc(p.q)}</span></label>${p.ing?`<button class="inf" data-i="${p.id}" aria-label="${esc(p.nome)}: formato e alternative">i</button>`:""}</div>`}).join("")}</details>`);
+ h+=`<div class="row" style="margin:6px 0 14px"><button class="pri" id="cp">Copia la lista</button><button id="rs">Togli le spunte del fresco</button><span class="note" id="cpm" role="status"></span></div>`;
+ const wk=totals([selW],i=>!isM(i)),ms=totals([0,1,2,3],isM),cw=cost(wk),cm=cost(ms),month=cw*4+cm;
  const net=Math.max(0,month*(1-S.sconto/100)-S.ticket*4);
- let h=`<h2>Spesa</h2><div class="pills"><button class="${smode==="sett"?"on":""}" data-sm="sett">Fresco della settimana</button><button class="${smode==="mese"?"on":""}" data-sm="mese">Dispensa del mese</button></div>`;
- h+=`<div class="sum"><div><small>Spesa fresca della settimana</small><b>${eur(cw)}</b></div><div><small>Dispensa, una volta al mese</small><b>${eur(cm)}</b></div><div><small>Mese, prima degli sconti</small><b>${eur(month)}</b></div><div class="hl"><small>Mese con sconto ${S.sconto}% e ticket</small><b>${eur(net)}</b></div></div>`;
- h+=`<p class="note" style="margin:-4px 0 12px">Budget di coppia: ${S.budget} € al mese, quindi ${net<=S.budget?"restano circa "+eur(S.budget-net)+" per lo sgarro e gli extra":"lo superate di "+eur(net-S.budget)}. Prezzi stimati del Super U.</p>`;
- if(smode==="sett"){
-  h+=weekPills()+`<p class="sub">Martedì ${esc(fmt(day,{day:"numeric",month:"long"}))}, per due persone. Le quantità sono in confezioni intere e le porzioni sono fatte per finirle. Se trovi un formato diverso, tocca la <b>i</b> e scrivi i grammi: le dosi si aggiornano da sole.</p>${syncNote()}`+listHTML(wk,`mp2-w${b}`);
- }else{
-  h+=`<p class="sub">Pasta, riso, legumi, olio, frutta secca e scatolame per tutte e 4 le settimane: si compra una volta sola, al primo martedì del ciclo.</p>`+listHTML(ms,`mp2-m${blockFor(0)}`);
-  h+=`<details class="aisle"><summary>Spezie e aromi (controlla che ci siano)</summary>${SPEZIE.map(s=>`<label class="chk"><input type="checkbox"><span>${esc(s)}</span></label>`).join("")}</details>`;
- }
- h+=`<div class="row" style="margin:6px 0 14px"><button class="pri" id="cp">Copia la lista</button><button id="rs">Togli le spunte</button><span class="note" id="cpm" role="status"></span></div>`;
- if(smode==="sett"){const all=totals([selW],()=>true),av=Object.keys(AVANZI).filter(i=>all[i]);const av2=INTERI.filter(i=>all[i]&&Math.abs(all[i]/packOf(i)-Math.round(all[i]/packOf(i)))>.06);if(av.length||av2.length)h+=`<h3>Niente sprechi</h3><div class="card"><ul style="margin:0;padding-left:20px">${av2.map(i=>`<li style="margin:4px 0"><b>${esc(ING[i][0])}:</b> con questo formato avanzano circa ${Math.round(Math.ceil(all[i]/packOf(i))*packOf(i)-all[i])} ${i==="latte"||i==="albume"?"ml":"g"}. Usali entro 2-3 giorni o prendi una confezione più piccola.</li>`).join("")}${av.map(i=>`<li style="margin:4px 0"><b>${esc(ING[i][0])}:</b> ${esc(AVANZI[i])}</li>`).join("")}</ul></div>`}
+ h+=`<h3>Quanto si spende</h3><div class="sum"><div><small>Spesa fresca della settimana</small><b>${eur(cw)}</b></div><div><small>Dispensa, una volta al mese</small><b>${eur(cm)}</b></div><div><small>Mese, prima degli sconti</small><b>${eur(month)}</b></div><div class="hl"><small>Mese con sconto ${S.sconto}% e ticket</small><b>${eur(net)}</b></div></div>
+ <p class="note" style="margin:-4px 0 12px">Budget di coppia: ${S.budget} € al mese, quindi ${net<=S.budget?"restano circa "+eur(S.budget-net)+" per lo sgarro e gli extra":"lo superate di "+eur(net-S.budget)}. Prezzi stimati del Super U, senza spezie, detersivi e prodotti aggiunti da voi.</p>`;
+ const all=totals([selW],()=>true),av=Object.keys(AVANZI).filter(i=>all[i]),av2=INTERI.filter(i=>all[i]&&Math.abs(all[i]/packOf(i)-Math.round(all[i]/packOf(i)))>.06);
+ if(av.length||av2.length)h+=`<h3>Niente sprechi</h3><div class="card"><ul style="margin:0;padding-left:20px">${av2.map(i=>`<li style="margin:4px 0"><b>${esc(ING[i][0])}:</b> con questo formato avanzano circa ${Math.round(Math.ceil(all[i]/packOf(i))*packOf(i)-all[i])} ${i==="latte"?"ml":"g"}. Usali entro 2-3 giorni o prendi una confezione più piccola.</li>`).join("")}${av.map(i=>`<li style="margin:4px 0"><b>${esc(ING[i][0])}:</b> ${esc(AVANZI[i])}</li>`).join("")}</ul></div>`;
  h+=`<h3>Consigli dalla vostra raccolta</h3><div class="card"><ul style="margin:0;padding-left:20px">${CONSIGLI.map(([t,s])=>`<li style="margin:4px 0">${esc(t)} <span class="note">(${esc(s)})</span></li>`).join("")}</ul></div>`;
  return h;
 }
@@ -480,6 +529,7 @@ function openR(id){
  <table class="ingr"><thead><tr><th>Ingrediente</th><th style="text-align:right">Fede</th><th style="text-align:right">Katia</th></tr></thead><tbody>
  ${ings(r).map(([i,g])=>`<tr><td>${esc(ING[i][0])}${wholeNote(i,g*(1+kK()))?`<br><span class="note"><b>${esc(wholeNote(i,g*(1+kK())))}</b></span>`:""}${FR[i]&&FR[i][2]?`<br><span class="note">Se manca: ${esc(FR[i][2])}</span>`:""}</td><td class="n">${esc(amt(i,g))}</td><td class="n">${esc(amt(i,g*kK()))}</td></tr>`).join("")}
  <tr><td><b>Totale</b></td><td class="n">${Math.round(mF.k)} kcal<br><span class="note">P ${Math.round(mF.p)} · C ${Math.round(mF.c)} · G ${Math.round(mF.f)}</span></td><td class="n">${Math.round(mK.k)} kcal<br><span class="note">P ${Math.round(mK.p)} · C ${Math.round(mK.c)} · G ${Math.round(mK.f)}</span></td></tr></tbody></table>
+ ${(()=>{const A=aromiDi(r).filter(x=>AROMI[x][2]!=="Casa e cucina"),m=A.filter(x=>!casa("z-"+x));return A.length?`<p style="margin:10px 0 0"><b>Spezie e aromi:</b> ${A.map(x=>esc(AROMI[x][0].toLowerCase())).join(", ")}.${m.length?`<br><span class="note">Non segnati in dispensa: ${m.map(x=>esc(AROMI[x][0].toLowerCase())).join(", ")}.</span>`:""}</p>`:""})()}
  <p class="note">Grammi a crudo, a occhio: va bene anche il 10% in più o in meno. Sale, pepe e spezie a piacere.</p>
  ${r.pt&&r.pt.length?`<h3>Martedì, nel meal prep</h3><ol>${r.pt.map(t=>`<li>${esc(t[2])}</li>`).join("")}</ol>`:""}
  ${r.fz&&CONGELA[r.id]?`<h3>Nel freezer</h3><p style="margin:0 0 10px">${esc(CONGELA[r.id])}</p>`:""}
@@ -523,18 +573,25 @@ document.addEventListener("click",e=>{
  const go=t.closest("[data-go]");if(go){const i=info(cur);if(i)selW=go.dataset.go==="spesa"||go.dataset.go==="prep"?(i.w):selW;location.hash=go.dataset.go;return}
  const w=t.closest("[data-w]");if(w){selW=+w.dataset.w;render();return}
  const wm=t.closest("[data-wm]");if(wm){wmode=wm.dataset.wm;render();return}
+ const keep=()=>{const y=scrollY;render();scrollTo(0,y)};
+ const ho=t.closest("[data-h]");if(ho){setCasa(ho.dataset.h,true);keep();return}
+ const nh=t.closest("[data-nh]");if(nh){setCasa(nh.dataset.nh,false);keep();return}
+ const fm=t.closest("[data-fm]");if(fm){soloManca=fm.dataset.fm==="1";keep();return}
+ const xd=t.closest("[data-xd]");if(xd){delExtra(xd.dataset.xd);keep();return}
+ const idea=t.closest("[data-idea]");if(idea){const [n,c]=IDEE[+idea.dataset.idea];xMsg=addExtra(n,"",c);keep();const dt=$("#xf details");if(dt)dt.open=true;return}
  const sm=t.closest("[data-sm]");if(sm){smode=sm.dataset.sm;render();return}
  const f=t.closest("[data-f]");if(f){flt=f.dataset.f;render();return}
  const gb=t.closest("[data-g]");if(gb){const el=document.getElementById("g-"+gb.dataset.g);if(el){el.open=true;el.scrollIntoView({behavior:"smooth",block:"start"})}return}
- if(t.id==="rs"){const pre=smode==="sett"?`mp2-w${blockFor(selW)}-`:`mp2-m${blockFor(0)}-`;try{Object.keys(localStorage).filter(k=>k.startsWith(pre)).forEach(k=>localStorage.removeItem(k))}catch(x){}
-  if(DB)Object.keys(CHK).filter(k=>k.startsWith(pre)&&CHK[k]).forEach(k=>{CHK[k]=false;DB.doc("spunte/"+k).delete().catch(()=>{})});render();return}
- if(t.id==="cp"){const tot=smode==="sett"?totals([selW],i=>!isM(i)):totals([0,1,2,3],isM);
-  const txt=(smode==="sett"?"Spesa "+SETTIMANE[selW].nome:"Dispensa del mese")+"\n"+AISLES.map(a=>{const its=Object.entries(tot).filter(([i])=>ING[i][6]===a);return its.length?"\n"+a.toUpperCase()+"\n"+its.map(([i,g])=>"- "+ING[i][0]+(frName(i)?" ("+frName(i)+")":"")+": "+buy(i,g)).join("\n"):""}).join("");
+ if(t.id==="rs"){listaSpesa().filter(p=>!p.c&&presa(p)).forEach(p=>put(p.k,"0"));render();return}
+ if(t.id==="cp"){const L=listaSpesa().filter(p=>!presa(p));
+  const txt="Spesa "+SETTIMANE[selW].nome+"\n"+perReparto(L,(a,its)=>"\n"+a.toUpperCase()+"\n"+its.map(p=>"- "+p.nome+(p.fr?" ("+p.fr+")":"")+(p.q?": "+p.q:"")).join("\n")+"\n");
   navigator.clipboard.writeText(txt).then(()=>$("#cpm").textContent="Lista copiata",()=>$("#cpm").textContent="Copia non consentita qui")}
 });
-document.addEventListener("change",e=>{const el=e.target,k=el.dataset&&el.dataset.k;if(k){put(k,el.checked?"1":"0");const l=el.closest("label");if(l)l.classList.toggle("done",el.checked);if(view==="spesa"||view==="prep"){const y=scrollY;render();scrollTo(0,y)}}});
-document.addEventListener("input",e=>{if(e.target.id==="q"){q=e.target.value;const p=e.target.selectionStart;render();const n=$("#q");n.focus();n.setSelectionRange(p,p)}});
-document.addEventListener("submit",e=>{if(e.target.id==="pkf"){e.preventDefault();const v=Math.round(+$("#pkv").value);if(v>=10&&v<=5000)setPk(e.target.dataset.i,v);return}
+document.addEventListener("change",e=>{const el=e.target,k=el.dataset&&el.dataset.k;if(k){put(k,el.checked?"1":"0");if(el.dataset.c)setCasa(el.dataset.c,el.checked);const l=el.closest("label");if(l)l.classList.toggle("done",el.checked);if(view==="spesa"||view==="prep"){const y=scrollY;render();scrollTo(0,y)}}});
+document.addEventListener("input",e=>{const xk={xn:"n",xq:"q",xc:"r"}[e.target.id];if(xk){XF[xk]=e.target.value;return}
+ if(e.target.id==="q"){q=e.target.value;const p=e.target.selectionStart;render();const n=$("#q");n.focus();n.setSelectionRange(p,p)}});
+document.addEventListener("submit",e=>{if(e.target.id==="xf"){e.preventDefault();if(!XF.n.trim()){$("#xn").focus();return}xMsg=addExtra(XF.n,XF.q,XF.r);XF.n="";XF.q="";const y=scrollY;render();scrollTo(0,y);$("#xn").focus();return}
+ if(e.target.id==="pkf"){e.preventDefault();const v=Math.round(+$("#pkv").value);if(v>=10&&v<=5000)setPk(e.target.dataset.i,v);return}
  if(e.target.id!=="set")return;e.preventDefault();
  const st=$("#s1").value;if(st)S.start=st;S.k=Math.min(100,Math.max(50,+$("#s2").value||70));S.sconto=+$("#s3").value||0;S.ticket=+$("#s4").value||0;S.budget=+$("#s5").value||0;
  ["casaF","casaK"].forEach(key=>S[key]=[...document.querySelectorAll(`[data-cd=${key}]:checked`)].map(x=>+x.value));
@@ -543,7 +600,7 @@ document.addEventListener("submit",e=>{if(e.target.id==="pkf"){e.preventDefault(
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeS()});
 window.addEventListener("hashchange",()=>{render();scrollTo(0,0)});
 render();
-const rer=()=>{if(view==="spesa"||view==="prep"||view==="oggi"){const y=scrollY;render();scrollTo(0,y)}};
+const rer=()=>{const ae=document.activeElement;if(ae&&ae.closest&&ae.closest("#xf")&&/^x[nqc]$/.test(ae.id)){ae.addEventListener("blur",()=>setTimeout(rer,200),{once:true});return}if(view==="spesa"||view==="prep"||view==="oggi"){const y=scrollY;render();scrollTo(0,y)}};
 (async()=>{try{
  // 1) Dentro Claude: database dell'app. 2) Sul sito: Firebase, se firebase-config.js è compilato.
  let col,docSub;
@@ -556,7 +613,7 @@ const rer=()=>{if(view==="spesa"||view==="prep"||view==="oggi"){const y=scrollY;
   col=cb=>fs.onSnapshot(fs.collection(f,"spunte"),{includeMetadataChanges:true},cb,()=>{live=false;rer()});
   docSub=cb=>fs.onSnapshot(fs.doc(f,"config/impostazioni"),cb,()=>{});
  }else return;
- col(s=>{const m={};s.docs.forEach(d=>{const x=d.data();if(x&&x.on)m[d.id]=true});CHK=m;if(!s.metadata.fromCache||s.size)live=true;rer()});
+ col(s=>{const m={};s.docs.forEach(d=>{const x=d.data();if(x)m[d.id]=!!x.on});CHK=m;if(!s.metadata.fromCache||s.size)live=true;rer()});
  docSub(s=>{const ex=typeof s.exists==="function"?s.exists():s.exists;if(ex){const x=s.data();Object.assign(S,JSON.parse(JSON.stringify(x)));save();if(view!=="profilo")rer()}});
 }catch(e){}})();
 }

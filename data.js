@@ -366,9 +366,9 @@ oggi:["Patate a spicchi in friggitrice a 200 °C per 22 minuti.","Cartoccio con 
 {id:"D8",t:"d",pr:"PG",src:"@christian.boceda",n:"Sgombro con riso nero e asparagi",ing:[["sgombro",150],["rnero",50],["asparagi",150],["olio",6]],cons:"Pesce fresco: entro domani",fz:false,
 pt:[[1,0,"Cuoci anche il riso nero per domani (40 minuti, insieme alle altre basi)."]],
 oggi:["Sgombro in friggitrice a 200 °C per 8 minuti, oppure in padella dalla parte della pelle.","Asparagi saltati per 5 minuti, riso nero scaldato, olio a crudo e limone."]},
-{id:"D9",t:"d",pr:"B",n:"Fajitas di pollo con peperoni",ing:[["pollo",140],["peperoni",200],["cipolla",60],["tortilla",120],["yogurt",50],["olio",4]],cons:"Al momento",fz:false,
+{id:"D9",t:"d",pr:"B",n:"Fajitas di pollo con peperoni",ing:[["pollo",140],["peperoni",200],["cipolla",60],["tortilla",120],["yogurt",50],["olio",4],["limone",10]],cons:"Al momento",fz:false,
 pt:[[6,8,"Peperoni e cipolla a strisce, chiusi in un contenitore."]],
-oggi:["Pollo a strisce con paprika, cumino e lime.","Padella rovente: verdure per 5 minuti, poi il pollo per 5.","Tortillas scaldate e yogurt al posto della panna acida."]},
+oggi:["Pollo a strisce con paprika, cumino e succo di limone.","Padella rovente: verdure per 5 minuti, poi il pollo per 5.","Tortillas scaldate e yogurt al posto della panna acida."]},
 {id:"D10",t:"d",pr:"U",n:"Shakshuka con feta e pane integrale",ing:[["uova",165],["passata",200],["peperoni",150],["cipolla",50],["feta",25],["pane",55],["olio",4]],cons:"Al momento",fz:false,pt:[],
 oggi:["Cipolla e peperoni per 6 minuti, poi passata, cumino e paprika per 8.","Uova nelle fossette, coperchio, 6 minuti.","Feta e prezzemolo, con il pane."]},
 {id:"D11",t:"d",pr:"B",n:"Straccetti di pollo al limone con purè e spinaci",ing:[["pollo",160],["patate",270],["latte",60],["spinaci",200],["olio",10]],cons:"Purè fatto il martedì",fz:false,
@@ -432,7 +432,45 @@ const SETTIMANE=[
 {nome:"Settimana 3",c:["B12","B11","B5","B11","B5","B10","B9"],m:["M2","M5","M1","M5","M4","M1","M3"],p:["H5","P7","P14","P15","P7","P14","P15"],s:["S1","S2","S8","S2","S6","S4","S2"],d:["D13","D14","D15","D27","D28","D18","X"]},
 {nome:"Settimana 4",c:["B7","B2","B4","B2","B4","B12","B8"],m:["M1","M5","M4","M5","M1","M3","M2"],p:["H4","P13","P11","P12","P13","P11","P12"],s:["S5","S9","S8","S9","S1","S6","S4"],d:["D19","D20","D26","D22","D23","D24","X"]}
 ];
-const SPEZIE=["Sale e pepe","Aglio","Paprika dolce e affumicata","Curry, curcuma, cumino","Zenzero in polvere","Cannella e vaniglia","Origano, rosmarino, timo","Prezzemolo, basilico, erba cipollina","Capperi e olive","Lievito per dolci e bicarbonato","Aceto e senape","Caffè solubile","Alloro e noce moscata"];
+// Spezie, aromi e materiale da cucina: [nome, nome francese, reparto, alternativa, parole che lo richiamano nei testi ("*" = serve sempre)]
+// Se una ricetta nuova cita un aroma che qui non c'è, va aggiunto: è così che entra nella lista della spesa.
+const AROMI={
+sale:["Sale fino","Sel fin","Spezie e aromi","","*"],
+pepe:["Pepe nero","Poivre noir moulu","Spezie e aromi","","*"],
+aglio:["Aglio","Ail","Frutta e verdura","Aglio in polvere (ail en poudre)","aglio"],
+sedano:["Sedano, un gambo","Céleri branche","Frutta e verdura","Si può togliere: più carota e cipolla","sedano"],
+paprika:["Paprika dolce","Paprika doux","Spezie e aromi","","paprika"],
+paprikaf:["Paprika affumicata","Paprika fumé","Spezie e aromi","Paprika dolce","paprika affumicata"],
+curry:["Curry in polvere","Curry en poudre","Spezie e aromi","","curry"],
+curcuma:["Curcuma","Curcuma moulu","Spezie e aromi","Curry","curcuma"],
+cumino:["Cumino","Cumin moulu","Spezie e aromi","Mix per fajitas o curry","cumino"],
+zenzero:["Zenzero in polvere","Gingembre moulu","Spezie e aromi","Zenzero fresco","zenzero"],
+cannella:["Cannella","Cannelle moulue","Spezie e aromi","","cannella"],
+noce:["Noce moscata","Noix de muscade","Spezie e aromi","Si può togliere","noce moscata"],
+origano:["Origano","Origan","Spezie e aromi","Herbes de Provence","origano"],
+rosmarino:["Rosmarino","Romarin","Spezie e aromi","Herbes de Provence","rosmarino"],
+timo:["Timo","Thym","Spezie e aromi","Herbes de Provence","timo"],
+alloro:["Alloro in foglie","Feuilles de laurier","Spezie e aromi","Timo, o si può togliere","alloro"],
+prezzemolo:["Prezzemolo","Persil (anche surgelato)","Spezie e aromi","","prezzemolo"],
+basilico:["Basilico","Basilic (anche surgelato)","Spezie e aromi","Basilico secco","basilico"],
+cipollina:["Erba cipollina","Ciboulette (anche surgelata)","Spezie e aromi","La parte verde di un cipollotto","erba cipollina"],
+menta:["Menta","Menthe (anche surgelata)","Spezie e aromi","Prezzemolo","menta"],
+aneto:["Aneto","Aneth (anche surgelato)","Spezie e aromi","Prezzemolo e limone","aneto"],
+vaniglia:["Vaniglia, estratto","Extrait de vanille","Spezie e aromi","Zucchero vanigliato (sucre vanillé)","vaniglia"],
+lievito:["Lievito per dolci","Levure chimique","Spezie e aromi","","lievito"],
+bicarbonato:["Bicarbonato alimentare","Bicarbonate alimentaire","Spezie e aromi","","bicarbonato"],
+olive:["Olive","Olives dénoyautées","Dispensa","","olive"],
+capperi:["Capperi","Câpres","Dispensa","Altre olive","capperi"],
+senape:["Senape","Moutarde","Dispensa","","senape"],
+aceto:["Aceto","Vinaigre","Dispensa","Limone","aceto"],
+caffe:["Caffè solubile","Café soluble","Dispensa","Caffè della moka, più ristretto","caffè"],
+cartaforno:["Carta forno","Papier cuisson","Casa e cucina","","carta forno"],
+stecchini:["Stecchini","Cure-dents","Casa e cucina","Spago da cucina","stecchin"],
+spiedini:["Spiedini di legno","Pics à brochette","Casa e cucina","","spiedini"],
+sacchetti:["Sacchetti per freezer","Sachets congélation","Casa e cucina","Contenitori con coperchio","*"]
+};
+// Idee rapide da aggiungere alla spesa: [nome, reparto]
+const IDEE=[["Detersivo piatti","Pulizia"],["Pastiglie lavastoviglie","Pulizia"],["Detersivo lavatrice","Pulizia"],["Ammorbidente","Pulizia"],["Spugne","Pulizia"],["Sgrassatore","Pulizia"],["Detergente pavimenti","Pulizia"],["Candeggina","Pulizia"],["Sacchi spazzatura","Pulizia"],["Carta igienica","Igiene"],["Carta cucina","Casa e cucina"],["Pellicola","Casa e cucina"],["Alluminio","Casa e cucina"],["Bagnoschiuma","Igiene"],["Shampoo","Igiene"],["Dentifricio","Igiene"],["Sapone mani","Igiene"],["Acqua","Altro cibo"],["Caffè","Altro cibo"]];
 const CONSIGLI=[
 ["Uova: compra quelle con il codice che inizia per 0 (bio) o 1 (all'aperto).","Raccolta cucina sana"],
 ["Tonno: guarda la zona FAO e il metodo di pesca sull'etichetta; meglio alternarlo con lo sgombro, che ha più omega-3.","@christian.boceda"],
