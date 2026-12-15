@@ -207,9 +207,9 @@ const TCOL={c:"var(--col)",p:"var(--pra)",h:"var(--pra)",s:"var(--spu)",d:"var(-
 const SLOTS=[["c","Colazione"],["m","Spuntino"],["p","Pranzo"],["s","Merenda"],["d","Cena"]];
 const PASTO={c:"Colazione",m:"Spuntino di metà mattina",s:"Merenda del pomeriggio",d:"Cena"};
 const FASI={1:"Sul fuoco: cereali e legumi",2:"Forno",3:"Fornelli",4:"Friggitrice ad aria",5:"Colazioni e snack",6:"Salse, marinature e crudo"};
-const AISLES=["Frutta e verdura","Carne","Pesce","Latticini e uova","Pane e cereali","Surgelati","Dispensa","Spezie e aromi","Altro cibo","Casa e cucina","Pulizia","Igiene","Altro"];
-const REP_X=["Altro cibo","Pulizia","Igiene","Casa e cucina","Altro"];
-const DEF={start:"2026-12-15",ticket:25,sconto:10,k:70,budget:600,casaF:[0,6],casaK:[]};
+const AISLES=["Frutta e verdura","Carne","Pesce","Latticini e uova","Pane e cereali","Surgelati","Dispensa","Bevande","Spezie e aromi","Altro cibo","Casa e cucina","Pulizia","Igiene","Altro"];
+const REP_X=["Altro cibo","Bevande","Pulizia","Igiene","Casa e cucina","Altro"];
+const DEF={start:"2026-12-15",ticket:25,sconto:10,k:70,budget:600,cap:100,casaF:[0,6],casaK:[]};
 let S=JSON.parse(JSON.stringify(DEF));
 try{const o=JSON.parse(localStorage.getItem("mp2-set")||"{}");Object.assign(S,o)}catch(e){}
 const save=()=>{try{localStorage.setItem("mp2-set",JSON.stringify(S))}catch(e){}};
@@ -358,7 +358,7 @@ function pic(r,o={}){
  const st=`--a:${100+h%120}deg;--px:${(h%7-3)}cqw;--py:${(h%5-2)}cqw`;
  return `<div class="pic ${CLS[r.t]}" style="${st}" ${o.attr||""}><div class="plate"><span class="e e1">${e[0]}</span><span class="e e2">${e[1]}</span><span class="e e3">${e[2]}</span></div><span class="side s1">${e[3]}</span><span class="side s2">${e[4]}</span>${o.badge?`<span class="badge">${esc(o.badge)}</span>`:""}${o.title?`<span class="ttl">${esc(r.n)}</span>`:""}${o.heart?`<span class="heart">♥</span>`:""}</div>`;
 }
-const AEMO={"Frutta e verdura":"🥦","Carne":"🥩","Pesce":"🐟","Latticini e uova":"🥚","Pane e cereali":"🍞","Surgelati":"🧊","Dispensa":"🫙","Spezie e aromi":"🌿","Altro cibo":"🛒","Casa e cucina":"🍽️","Pulizia":"🧽","Igiene":"🧴","Altro":"📦"};
+const AEMO={"Frutta e verdura":"🥦","Carne":"🥩","Pesce":"🐟","Latticini e uova":"🥚","Pane e cereali":"🍞","Surgelati":"🧊","Dispensa":"🫙","Bevande":"☕","Spezie e aromi":"🌿","Altro cibo":"🛒","Casa e cucina":"🍽️","Pulizia":"🧽","Igiene":"🧴","Altro":"📦"};
 const liked=id=>get("mp2-like-"+id)==="1";
 const IC={heart:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-9.2-8.6C1.2 8.2 3 4.5 6.6 4.5c2.1 0 3.4 1.2 4.4 2.6 1-1.4 2.3-2.6 4.4-2.6 3.6 0 5.4 3.7 3.8 6.9C19 15.6 12 20 12 20z"/></svg>`,book:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>`,list:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>`};
 
@@ -408,9 +408,10 @@ function vOggi(){
  if(i.d===0)h+=`<div class="alert"><b>🛒 Oggi: spesa e meal prep</b>Super U con il 10% di sconto e il ticket. Circa 40 minuti di spesa e 3 ore di prep.<div class="row"><button data-go="spesa">Lista della spesa</button><button data-go="prep">Piano del prep</button></div></div>`;
  const W=WB(i.b);
  h+=`<div class="meals">${SLOTS.map(([t])=>mealCard(W[t][i.d],t,i.d)).join("")}</div>`;
+ h+=`<div class="card"><b>☕ Da bere oggi</b><ul style="margin:8px 0 0;padding-left:20px">${S.cap?`<li style="margin:4px 0"><b>A colazione, un cappuccino a testa:</b> ${S.cap} ml di latte e un caffè, ${Math.round(capp().k)} kcal.</li>`:""}<li style="margin:4px 0"><b>Nel pomeriggio:</b> ${esc(BEVANDE.pomeriggio[i.d].toLowerCase())}.</li><li style="margin:4px 0"><b>La sera:</b> ${esc(BEVANDE.sera[i.d].toLowerCase())}.</li><li style="margin:4px 0"><b>Durante il giorno:</b> acqua, circa 1,5-2 litri. Un bicchiere appena svegli.</li></ul><p class="note" style="margin:8px 0 0">Tè e tisane a piacere, senza zucchero: zero calorie. Scambiali come vuoi.</p><details><summary class="lnk" style="--c:var(--pra);display:flex;align-items:center;min-height:44px">Come si fa il cappuccino, e quando berli</summary><p style="margin:0 0 8px">${esc(CAPPUCCINO)}</p><p style="margin:0">Zenzero e limone: due fettine di zenzero e mezzo limone in acqua calda. Caffè e tè riducono l'assorbimento del ferro di carne rossa e legumi: bevili lontano da pranzo e cena, almeno un'ora. Meglio non dopo le 16 se dormi male.</p></details></div>`;
  const F=dayTot(W,i.d),sg=W.d[i.d]==="X",K=TK();
  const row=(n,k,p,t)=>`<span>${n}</span><span class="bar"><i style="width:${Math.min(100,k/t.kcal*100)}%"></i></span><span class="kc"><b>${Math.round(k)}</b> kcal · ${Math.round(p)} g prot.</span>`;
- h+=`<div class="card"><b style="display:block;margin-bottom:8px">📊 Totale della giornata</b><div class="tot">${row("Fede",F.k,F.p,TF)}${row("Katia",F.k*kK(),F.p*kK(),K)}</div><p class="note" style="margin:8px 0 0">Obiettivi: Fede ${TF.kcal} kcal e ${TF.p} g di proteine, Katia ${K.kcal} kcal e ${K.p} g${sg?". Lo sgarro di stasera non è contato":""}. Se vuoi il frutto subito dopo pranzo, sposta lì quello di uno spuntino: il totale non cambia.</p></div>`;
+ h+=`<div class="card"><b style="display:block;margin-bottom:8px">📊 Totale della giornata</b><div class="tot">${row("Fede",F.k+capp().k,F.p+capp().p,TF)}${row("Katia",F.k*kK()+capp().k,F.p*kK()+capp().p,K)}</div><p class="note" style="margin:8px 0 0">Obiettivi: Fede ${TF.kcal} kcal e ${TF.p} g di proteine, Katia ${K.kcal} kcal e ${K.p} g${sg?". Lo sgarro di stasera non è contato":""}.${S.cap?" Il cappuccino è compreso.":""} Se vuoi il frutto subito dopo pranzo, sposta lì quello di uno spuntino: il totale non cambia.</p></div>`;
  const tn=tonight();if(tn.length)h+=`<div class="card tonight"><b>🌙 Stasera, per domani</b><ul>${tn.map(s=>`<li>${esc(s)}</li>`).join("")}</ul></div>`;
  return h;
 }
@@ -430,13 +431,15 @@ function vMenu(){
  for(let d=0;d<7;d++)["p","d"].forEach(t=>{const r=BY[W[t][d]];if(r&&r.pr)cnt[r.pr]=(cnt[r.pr]||0)+1});
  h+=weekPills()+`<p class="sub">Da martedì ${esc(fmt(st,{day:"numeric",month:"long"}))} a lunedì ${esc(fmt(add(st,6),{day:"numeric",month:"long"}))}. Pranzi e cene: ${Object.entries(cnt).map(([k,v])=>v+" "+PROT[k][0].toLowerCase()).join(", ")}, più lo sgarro.</p>${legend()}<div class="wk">`;
  for(let d=0;d<7;d++){const dt=add(st,d),F=dayTot(W,d);
-  h+=`<section class="wday ${iso(dt)===iso(TODAY)?"td":""}"><header><b>${GIORNI[d]} ${dt.getDate()}</b><span class="kc">${Math.round(F.k)} / ${Math.round(F.k*kK())} kcal</span></header>`;
+  h+=`<section class="wday ${iso(dt)===iso(TODAY)?"td":""}"><header><b>${GIORNI[d]} ${dt.getDate()}</b><span class="kc">${Math.round(F.k+capp().k)} / ${Math.round(F.k*kK()+capp().k)} kcal</span></header>`;
   SLOTS.forEach(([t,l])=>{const id=W[t][d];if(id==="X"){h+=`<button class="it" data-r="X1"><span class="ie">🍕</span><span class="t x">${l}</span>Sgarro libero</button>`;return}
    const r=BY[id];h+=`<button class="it" data-r="${id}"><span class="ie">${SLOTEMO[t]}</span><span class="t ${CLS[r.t]}">${r.t==="h"?"Pranzo":l}</span>${esc(r.n)}${pdot(r)}</button>`});
   h+=`</section>`}
  return h+`</div>`;
 }
-function totals(bl,filter){const tot={},m=1+kK();bl.forEach(b=>domanda(b).forEach(([,i,g])=>{if(filter(i))tot[i]=(tot[i]||0)+g*m*fac(b,i)}));return tot}
+function totals(bl,filter){const tot={},m=1+kK();bl.forEach(b=>domanda(b).forEach(([,i,g])=>{if(filter(i))tot[i]=(tot[i]||0)+g*m*fac(b,i)}));if(S.cap&&filter("latte"))tot.latte=(tot.latte||0)+S.cap*2*7*bl.length;return tot}
+// Cappuccino: stessa tazza per tutti e due
+const capp=()=>({k:ING.latte[1]*S.cap/100,p:ING.latte[2]*S.cap/100});
 const mese=()=>[0,1,2,3].map(blockFor);
 const isM=i=>MESE.includes(i);
 const cost=t=>Object.entries(t).reduce((a,[i,g])=>a+g*ING[i][5]/1000,0)*1.08;
@@ -466,7 +469,7 @@ const aromiDi=r=>Object.keys(AROMI).filter(id=>usaAroma(r,id));
 function catalogo(){
  const ms=totals(mese(),isM);
  return [...Object.keys(ms).map(i=>({id:i,nome:ING[i][0],fr:frName(i),alt:(FR[i]||[])[2],rep:ING[i][6],q:buy(i,ms[i]),em:EMO[i],ing:true})),
-  ...Object.entries(AROMI).map(([id,[nome,fr,rep,alt]])=>({id:"z-"+id,nome,fr,rep,alt,q:""})),...extras()];
+  ...Object.entries(AROMI).map(([id,[nome,fr,rep,alt,,q]])=>({id:"z-"+id,nome,fr,rep,alt,q:q||""})),...extras()];
 }
 // Cosa comprare nella settimana: fresco + quello che dura e manca in casa
 function listaSpesa(){
@@ -480,7 +483,7 @@ function listaSpesa(){
 const presa=p=>p.c?casa(p.c):get(p.k)==="1";
 const perReparto=(L,f)=>AISLES.filter(a=>L.some(p=>p.rep===a)).map(a=>f(a,L.filter(p=>p.rep===a).sort((x,y)=>x.nome.localeCompare(y.nome)))).join("");
 const nomeHTML=p=>`<span class="nm">${esc(p.nome)}${p.fr?`<small lang="fr">${esc(p.fr)}</small>`:""}${p.alt?`<small>Se manca: ${esc(p.alt)}</small>`:""}</span>`;
-let XF={n:"",q:"",r:REP_X[1]},xMsg="",soloManca=false;
+let XF={n:"",q:"",r:"Pulizia"},xMsg="",soloManca=false;
 function formExtra(){return `<form id="xf" class="card"><label class="fld" for="xn" style="margin:0"><b>Aggiungi alla spesa</b><input id="xn" type="text" maxlength="40" autocomplete="off" placeholder="Detersivo, caffè, quello che serve" value="${esc(XF.n)}"></label>
  <div class="xr"><input id="xq" type="text" maxlength="20" autocomplete="off" placeholder="Quantità" aria-label="Quantità, facoltativa" value="${esc(XF.q)}"><select id="xc" aria-label="Reparto">${REP_X.map(x=>`<option ${x===XF.r?"selected":""}>${x}</option>`).join("")}</select><button class="pri" type="submit">Aggiungi</button></div>
  <p class="note" id="xm" role="status" style="margin:8px 0 0">${esc(xMsg)}</p>
@@ -588,6 +591,7 @@ function vProfilo(){
  <label class="fld" for="s2">Porzioni di Katia (% delle tue)<input id="s2" type="number" min="50" max="100" value="${S.k}"></label>
  <label class="fld" for="s3">Sconto Super U (%)<input id="s3" type="number" min="0" max="50" value="${S.sconto}"></label>
  <label class="fld" for="s4">Ticket resto a ogni spesa (€)<input id="s4" type="number" min="0" value="${S.ticket}"></label>
+ <label class="fld" for="s6">Latte per il cappuccino (ml a testa, 0 per toglierlo)<input id="s6" type="number" min="0" max="300" value="${S.cap}"></label>
  <label class="fld" for="s5">Budget mensile di coppia (€)<input id="s5" type="number" min="0" value="${S.budget}"></label>
  <div class="row"><button class="pri" type="submit">Salva</button><span class="note" id="sm" role="status"></span></div></form>
  <div class="card"><b>Ispirazione</b><p style="margin:6px 0 0">Le ricette con la scritta "Da Insta" vengono dalla vostra <a href="${FONTI["Raccolta cucina sana"]}">raccolta cucina sana</a> e da <a href="${FONTI["@beardedscara"]}">@beardedscara</a>: piatti golosi rifatti sani, con più proteine e meno calorie. Quando salvate un nuovo reel, chiedetemi di aggiungerlo alla rotazione.</p></div>`;
@@ -665,7 +669,7 @@ document.addEventListener("input",e=>{if(e.target.classList.contains("cw")){cons
 document.addEventListener("submit",e=>{if(e.target.id==="xf"){e.preventDefault();if(!XF.n.trim()){$("#xn").focus();return}xMsg=addExtra(XF.n,XF.q,XF.r);XF.n="";XF.q="";const y=scrollY;render();scrollTo(0,y);$("#xn").focus();return}
  if(e.target.id==="pkf"){e.preventDefault();const v=Math.round(+$("#pkv").value);if(v>=10&&v<=5000)setPk(e.target.dataset.i,v);return}
  if(e.target.id!=="set")return;e.preventDefault();
- const st=$("#s1").value;if(st)S.start=st;S.k=Math.min(100,Math.max(50,+$("#s2").value||70));S.sconto=+$("#s3").value||0;S.ticket=+$("#s4").value||0;S.budget=+$("#s5").value||0;
+ const st=$("#s1").value;if(st)S.start=st;S.k=Math.min(100,Math.max(50,+$("#s2").value||70));S.sconto=+$("#s3").value||0;S.ticket=+$("#s4").value||0;S.budget=+$("#s5").value||0;S.cap=Math.min(300,Math.max(0,+$("#s6").value||0));
  ["casaF","casaK"].forEach(key=>S[key]=[...document.querySelectorAll(`[data-cd=${key}]:checked`)].map(x=>+x.value));
  saveS();
  const i=info(TODAY);selW=i?i.w:0;render();$("#sm").textContent=DB?"Salvato anche per Katia":"Salvato su questo telefono"});

@@ -7,6 +7,7 @@
 // 4. Sano, buono e saporito: circa 2000 kcal e 140 g di proteine al giorno per Fede, in CINQUE pasti (chiesto da Fede il 15/12/2026):
 //    colazione sostanziosa ~480, spuntino di metà mattina ~150 (m), pranzo ~550, merenda del pomeriggio ~240 (s), cena ~560.
 //    Queste dosi valgono al posto di quelle più vecchie scritte altrove.
+//    In più un cappuccino a testa ogni mattina (chiesto da Fede e Katia): latte e caffè sono già nella spesa e nei totali del giorno.
 // 5. Frigo al massimo 3 giorni per i piatti cotti (martedì → venerdì). Da sabato a lunedì: freezer, congelando lo stesso martedì.
 //    Nel freezer solo piatti con salsa o condimento; mai patate, insalata, pomodorini crudi, avocado, yogurt, feta. Ogni piatto con fz:true ha la sua riga in CONGELA.
 // 6. Si cucina tutto insieme per due e si divide da cotto. pa = preparazioni miste [passaggio (-1 = il giorno stesso), nome, ingredienti];
@@ -104,7 +105,7 @@ verza:["Verza",27,2,5,0.2,2.5,"Frutta e verdura"]
 };
 
 // Come si comprano: [grammi per confezione, nome confezione]. Senza voce = a peso.
-const PACK={yogurt:[500,"vasetti da 500 g"],latte:[500,"brick da 500 ml"],ricotta:[250,"vaschette da 250 g"],mozz:[125,"mozzarelle da 125 g"],feta:[200,"panetti da 200 g"],parm:[200,"pezzi da 200 g"],pane:[500,"pagnotte da 500 g"],gallette:[130,"pacchi"],pangr:[500,"pacchi"],farina:[1000,"pacchi da 1 kg"],riso:[1000,"pacchi da 1 kg"],risoint:[1000,"pacchi da 1 kg"],rnero:[500,"pacchi da 500 g"],quinoa:[500,"pacchi da 500 g"],pasta:[500,"pacchi da 500 g"],cous:[500,"pacchi da 500 g"],ble:[500,"pacchi da 500 g"],avena:[500,"pacchi da 500 g"],fesa:[160,"vaschette da 160 g"],salmAff:[140,"confezioni da 140 g"],salmoneS:[500,"buste da 500 g"],trota:[400,"confezioni da 400 g"],merluzzoS:[400,"confezioni da 400 g"],gamberi:[400,"buste da 400 g"],tonno:[112,"scatolette da 112 g"],ceci:[265,"lattine da 265 g"],fagioli:[250,"lattine da 250 g"],lentR:[500,"pacchi da 500 g"],lent:[500,"pacchi da 500 g"],piselli:[1000,"buste da 1 kg"],spinaci:[1000,"buste da 1 kg"],fagiolini:[1000,"buste da 1 kg"],asparagi:[400,"buste"],frutti:[500,"buste da 500 g"],insalata:[150,"buste da 150 g"],rucola:[125,"buste da 125 g"],pomodorini:[250,"vaschette da 250 g"],datteri:[250,"confezioni"],passata:[700,"bottiglie da 700 g"],olio:[1000,"bottiglie da 1 l"],soia:[250,"bottiglie"],miele:[500,"barattoli"],cacao:[250,"confezioni"],arachidi:[350,"barattoli"],mandorle:[200,"buste da 200 g"],noci:[200,"buste da 200 g"],chia:[250,"buste"],sesamo:[200,"buste"],amido:[400,"confezioni"],popcorn:[500,"pacchi da 500 g"],ciocc:[100,"tavolette"],savoiardi:[200,"pacchi"],cotto:[80,"confezioni da 80 g"],};
+const PACK={yogurt:[500,"vasetti da 500 g"],latte:[1000,"brick da 1 litro"],ricotta:[250,"vaschette da 250 g"],mozz:[125,"mozzarelle da 125 g"],feta:[200,"panetti da 200 g"],parm:[200,"pezzi da 200 g"],pane:[500,"pagnotte da 500 g"],gallette:[130,"pacchi"],pangr:[500,"pacchi"],farina:[1000,"pacchi da 1 kg"],riso:[1000,"pacchi da 1 kg"],risoint:[1000,"pacchi da 1 kg"],rnero:[500,"pacchi da 500 g"],quinoa:[500,"pacchi da 500 g"],pasta:[500,"pacchi da 500 g"],cous:[500,"pacchi da 500 g"],ble:[500,"pacchi da 500 g"],avena:[500,"pacchi da 500 g"],fesa:[160,"vaschette da 160 g"],salmAff:[140,"confezioni da 140 g"],salmoneS:[500,"buste da 500 g"],trota:[400,"confezioni da 400 g"],merluzzoS:[400,"confezioni da 400 g"],gamberi:[400,"buste da 400 g"],tonno:[112,"scatolette da 112 g"],ceci:[265,"lattine da 265 g"],fagioli:[250,"lattine da 250 g"],lentR:[500,"pacchi da 500 g"],lent:[500,"pacchi da 500 g"],piselli:[1000,"buste da 1 kg"],spinaci:[1000,"buste da 1 kg"],fagiolini:[1000,"buste da 1 kg"],asparagi:[400,"buste"],frutti:[500,"buste da 500 g"],insalata:[150,"buste da 150 g"],rucola:[125,"buste da 125 g"],pomodorini:[250,"vaschette da 250 g"],datteri:[250,"confezioni"],passata:[700,"bottiglie da 700 g"],olio:[1000,"bottiglie da 1 l"],soia:[250,"bottiglie"],miele:[500,"barattoli"],cacao:[250,"confezioni"],arachidi:[350,"barattoli"],mandorle:[200,"buste da 200 g"],noci:[200,"buste da 200 g"],chia:[250,"buste"],sesamo:[200,"buste"],amido:[400,"confezioni"],popcorn:[500,"pacchi da 500 g"],ciocc:[100,"tavolette"],savoiardi:[200,"pacchi"],cotto:[80,"confezioni da 80 g"],};
 // Da comprare una volta al mese (dispensa che dura)
 const MESE=["avena","riso","risoint","rnero","quinoa","ble","pasta","cous","farina","pangr","gallette","tonno","ceci","fagioli","lentR","lent","passata","olio","soia","miele","cacao","arachidi","mandorle","noci","chia","sesamo","datteri","amido","popcorn","parm","ciocc","savoiardi"];
 // Misure di casa per non pesare tutto: [grammi, nome singolare, nome plurale]
@@ -116,14 +117,14 @@ const FONTI={"@beardedscara":"https://www.instagram.com/beardedscara/","@jovaebb
 const POST={"S10":"DR4mCjfjPzi","B2":"DeHBLV9Nvua","H2":"DejUt5EtCYS","P3":"DejUt5EtCYS","D23":"Dc-50wvgLsR","B5":"DSiKXMIDANk","B7":"DTIKR6kjRzL","B9":"DXodY_FDT8S","B10":"Ddi8xactiax","B11":"DAyg156AMUS","B12":"DBbC6AtosiI","S7":"DXtkYEhjWBi","S8":"DBUVqn7g0OX","S9":"DgpTyDlCjkU","H1":"DdEE9fJtW0m","H3":"C8MVw0QAxy_","H4":"DTIKR6kjRzL","H5":"DfCQBYMDdEF","P2":"DdQ7PcTN13W","P10":"C6bpcV0iw2J","P13":"C14I1JqIm8p","P14":"DdyjSvTDOXO","P15":"C8_zHUCgd3B","D1":"C5DiQHwiYMj","D4":"DSX7XmDDGTj","D8":"DT0g6pNDMdJ","D13":"C6bpcV0iw2J","D14":"C84Y-bOIb3d","D16":"Ddi8xactiax","D25":"DbSwf-1NYdU","D26":"Da481jDCiee","D27":"DclFZjhCqY3","D28":"C2ZvvkkI4_I","X1":"C58DoEtKgAw"};
 
 // Ingredienti da finire nella settimana: le dosi si adattano alle confezioni intere (da 0,7 a 1,4 volte)
-const INTERI=["yogurt","ricotta","mozz","feta","fesa","cotto","salmAff","insalata","rucola","pomodorini","latte","tonno","ceci","fagioli","avocado"];
+const INTERI=["yogurt","ricotta","mozz","feta","fesa","cotto","salmAff","insalata","rucola","pomodorini","tonno","ceci","fagioli","avocado"];
 // Cosa fare di quello che può avanzare
-const AVANZI={pane:"Taglialo a fette e congelalo: va dal freezer al tostapane.",tortilla:"Congela quelle che avanzano, separate con carta forno: si scaldano in un minuto.",passata:"Congela l'avanzo in un contenitore: si usa nella settimana dopo.",verza:"Prendi la più piccola o mezza. Il resto a strisce, sbollentato 2 minuti e in freezer: va in brodi e padellate.",cavolfiore:"Cuoci tutta la testa: quello in più si congela o si aggiunge al purè.",latte:"Se trovi solo il litro, congela la metà in bottiglia (lascia spazio) oppure usalo per il caffè.",avocado:"La metà avanzata: limone sopra e pellicola a contatto, regge 1-2 giorni."};
+const AVANZI={pane:"Taglialo a fette e congelalo: va dal freezer al tostapane.",tortilla:"Congela quelle che avanzano, separate con carta forno: si scaldano in un minuto.",passata:"Congela l'avanzo in un contenitore: si usa nella settimana dopo.",verza:"Prendi la più piccola o mezza. Il resto a strisce, sbollentato 2 minuti e in freezer: va in brodi e padellate.",cavolfiore:"Cuoci tutta la testa: quello in più si congela o si aggiunge al purè.",latte:"Quello aperto finisce nel cappuccino. Aperto dura 4-5 giorni in frigo.",avocado:"La metà avanzata: limone sopra e pellicola a contatto, regge 1-2 giorni."};
 // Nome francese sullo scaffale, dove si trova se non è ovvio, alternativa se manca
 const FR={
 avena:["Flocons d'avoine","Colazione o bio","Muesli senza zuccheri aggiunti, o fiocchi ai 5 cereali"],
 yogurt:["Yaourt grec 0% ou skyr nature","Yogurt","Fromage blanc 0%: uguale, solo più liquido. Va bene anche il vaso da 1 kg"],
-latte:["Lait demi-écrémé 50 cl","","Qualsiasi latte, anche vegetale senza zucchero"],
+latte:["Lait demi-écrémé 1 l","","Latte intero, o vegetale «barista» senza zucchero: fa più schiuma"],
 uova:["Œufs plein air (code 1) ou bio (code 0)"],
 ricotta:["Ricotta","Formaggi italiani","Fromage frais léger o brousse"],
 mozz:["Mozzarella légère","","Mozzarella normale, un po' meno"],
@@ -598,8 +599,21 @@ pirottini:["Pirottini da muffin","Caissettes à muffins","Casa e cucina","Stampo
 cartaforno:["Carta forno","Papier cuisson","Casa e cucina","","carta forno"],
 stecchini:["Stecchini","Cure-dents","Casa e cucina","Spago da cucina","stecchin"],
 spiedini:["Spiedini di legno","Pics à brochette","Casa e cucina","","spiedini"],
-sacchetti:["Sacchetti per freezer","Sachets congélation","Casa e cucina","Contenitori con coperchio","*"]
+sacchetti:["Sacchetti per freezer","Sachets congélation","Casa e cucina","Contenitori con coperchio","*"],
+caffemoka:["Caffè per il cappuccino","Café moulu, dosettes ou capsules","Bevande","","*","400 g macinato, o 56 capsule"],
+teverde:["Tè verde","Thé vert","Bevande","Tè bianco","*","1 scatola da 25"],
+rooibos:["Rooibos","Rooibos nature","Bevande","Tè nero deteinato (thé noir déthéiné)","*","1 scatola da 25"],
+fruttirossi:["Infuso ai frutti rossi","Infusion fruits rouges","Bevande","Karkadè (hibiscus)","*","1 scatola da 25"],
+camomilla:["Camomilla","Camomille","Bevande","Tiglio (tilleul)","*","1 scatola da 25"],
+finocchiot:["Tisana al finocchio","Infusion fenouil","Bevande","Menta","*","1 scatola da 25"],
+verbena:["Verbena","Verveine","Bevande","Melissa (mélisse)","*","1 scatola da 25"]
 };
+// Bevande della giornata, un suggerimento per giorno da martedì a lunedì. Tutto senza zucchero.
+const BEVANDE={
+pomeriggio:["Tè verde","Rooibos","Infuso ai frutti rossi","Zenzero e limone","Tè verde","Infuso ai frutti rossi","Rooibos"],
+sera:["Camomilla","Tisana al finocchio","Verbena","Camomilla","Verbena","Tisana al finocchio","Camomilla"]
+};
+const CAPPUCCINO="Moka o espresso per due. Scalda il latte senza farlo bollire, montalo 20 secondi con il montalatte o con la frusta (oppure scuotilo in un barattolo chiuso, riempito a metà). Versa sul caffè, la schiuma per ultima. Una spolverata di cacao o cannella, niente zucchero.";
 // Idee rapide da aggiungere alla spesa: [nome, reparto]
 const IDEE=[["Detersivo piatti","Pulizia"],["Pastiglie lavastoviglie","Pulizia"],["Detersivo lavatrice","Pulizia"],["Ammorbidente","Pulizia"],["Spugne","Pulizia"],["Sgrassatore","Pulizia"],["Detergente pavimenti","Pulizia"],["Candeggina","Pulizia"],["Sacchi spazzatura","Pulizia"],["Carta igienica","Igiene"],["Carta cucina","Casa e cucina"],["Pellicola","Casa e cucina"],["Alluminio","Casa e cucina"],["Bagnoschiuma","Igiene"],["Shampoo","Igiene"],["Dentifricio","Igiene"],["Sapone mani","Igiene"],["Acqua","Altro cibo"],["Caffè","Altro cibo"]];
 const CONSIGLI=[
