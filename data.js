@@ -2,6 +2,7 @@
 // 1. Si compra al Super U in Francia: solo ingredienti che si trovano lì. Ogni voce di ING ha in FR il nome francese e, se può mancare, un'alternativa.
 // 2. Niente sprechi: le porzioni partono dalla confezione intera per due (Fede 100% + Katia 70%). Non aprire un prodotto fresco, o una lattina, per usarne una parte.
 //    Se un ingrediente serve in un solo piatto, usa qualcosa che c'è già in settimana. Tolti apposta: tahina, orzo perlato, farro, fiocchi di latte, formaggio spalmabile.
+//    MAI albume liquido: in Francia Fede non lo trova (detto il 15/12/2026). Usare uova intere, yogurt greco o ricotta.
 // 3. Ogni ricetta presa da Instagram ha il link al post in POST.
 // 4. Sano, buono e saporito: circa 2000 kcal e 140 g di proteine al giorno per Fede, in CINQUE pasti (chiesto da Fede il 15/12/2026):
 //    colazione sostanziosa ~480, spuntino di metà mattina ~150 (m), pranzo ~550, merenda del pomeriggio ~240 (s), cena ~560.
@@ -12,7 +13,6 @@ avena:["Fiocchi d'avena",372,13,60,7,2.2,"Pane e cereali"],
 yogurt:["Yogurt greco 0% o skyr",57,10,4,0.2,4.5,"Latticini e uova"],
 latte:["Latte parz. scremato",46,3.4,4.9,1.6,1.1,"Latticini e uova"],
 uova:["Uova (categoria 0 o 1)",143,12.6,0.7,9.5,5.5,"Latticini e uova",55,"uova"],
-albume:["Albume liquido",48,10.5,0.7,0.2,5,"Latticini e uova"],
 ricotta:["Ricotta",146,11,3.5,10,6.5,"Latticini e uova"],
 mozz:["Mozzarella light",165,19,1,9,9,"Latticini e uova"],
 feta:["Feta",264,14,4,21,12,"Latticini e uova"],
@@ -97,7 +97,7 @@ verza:["Verza",27,2,5,0.2,2.5,"Frutta e verdura"]
 };
 
 // Come si comprano: [grammi per confezione, nome confezione]. Senza voce = a peso.
-const PACK={yogurt:[500,"vasetti da 500 g"],latte:[500,"brick da 500 ml"],albume:[500,"brick da 500 g"],ricotta:[250,"vaschette da 250 g"],mozz:[125,"mozzarelle da 125 g"],feta:[200,"panetti da 200 g"],parm:[200,"pezzi da 200 g"],pane:[500,"pagnotte da 500 g"],gallette:[130,"pacchi"],pangr:[500,"pacchi"],farina:[1000,"pacchi da 1 kg"],riso:[1000,"pacchi da 1 kg"],risoint:[1000,"pacchi da 1 kg"],rnero:[500,"pacchi da 500 g"],quinoa:[500,"pacchi da 500 g"],pasta:[500,"pacchi da 500 g"],cous:[500,"pacchi da 500 g"],ble:[500,"pacchi da 500 g"],avena:[500,"pacchi da 500 g"],fesa:[160,"vaschette da 160 g"],salmAff:[140,"confezioni da 140 g"],salmoneS:[500,"buste da 500 g"],trota:[400,"confezioni da 400 g"],gamberi:[400,"buste da 400 g"],tonno:[112,"scatolette da 112 g"],ceci:[265,"lattine da 265 g"],fagioli:[250,"lattine da 250 g"],lentR:[500,"pacchi da 500 g"],lent:[500,"pacchi da 500 g"],piselli:[1000,"buste da 1 kg"],spinaci:[1000,"buste da 1 kg"],fagiolini:[1000,"buste da 1 kg"],asparagi:[400,"buste"],frutti:[500,"buste da 500 g"],insalata:[150,"buste da 150 g"],rucola:[125,"buste da 125 g"],pomodorini:[250,"vaschette da 250 g"],datteri:[250,"confezioni"],passata:[700,"bottiglie da 700 g"],olio:[1000,"bottiglie da 1 l"],soia:[250,"bottiglie"],miele:[500,"barattoli"],cacao:[250,"confezioni"],arachidi:[350,"barattoli"],mandorle:[200,"buste da 200 g"],noci:[200,"buste da 200 g"],chia:[250,"buste"],sesamo:[200,"buste"],amido:[400,"confezioni"],ciocc:[100,"tavolette"],savoiardi:[200,"pacchi"],cotto:[80,"confezioni da 80 g"],};
+const PACK={yogurt:[500,"vasetti da 500 g"],latte:[500,"brick da 500 ml"],ricotta:[250,"vaschette da 250 g"],mozz:[125,"mozzarelle da 125 g"],feta:[200,"panetti da 200 g"],parm:[200,"pezzi da 200 g"],pane:[500,"pagnotte da 500 g"],gallette:[130,"pacchi"],pangr:[500,"pacchi"],farina:[1000,"pacchi da 1 kg"],riso:[1000,"pacchi da 1 kg"],risoint:[1000,"pacchi da 1 kg"],rnero:[500,"pacchi da 500 g"],quinoa:[500,"pacchi da 500 g"],pasta:[500,"pacchi da 500 g"],cous:[500,"pacchi da 500 g"],ble:[500,"pacchi da 500 g"],avena:[500,"pacchi da 500 g"],fesa:[160,"vaschette da 160 g"],salmAff:[140,"confezioni da 140 g"],salmoneS:[500,"buste da 500 g"],trota:[400,"confezioni da 400 g"],gamberi:[400,"buste da 400 g"],tonno:[112,"scatolette da 112 g"],ceci:[265,"lattine da 265 g"],fagioli:[250,"lattine da 250 g"],lentR:[500,"pacchi da 500 g"],lent:[500,"pacchi da 500 g"],piselli:[1000,"buste da 1 kg"],spinaci:[1000,"buste da 1 kg"],fagiolini:[1000,"buste da 1 kg"],asparagi:[400,"buste"],frutti:[500,"buste da 500 g"],insalata:[150,"buste da 150 g"],rucola:[125,"buste da 125 g"],pomodorini:[250,"vaschette da 250 g"],datteri:[250,"confezioni"],passata:[700,"bottiglie da 700 g"],olio:[1000,"bottiglie da 1 l"],soia:[250,"bottiglie"],miele:[500,"barattoli"],cacao:[250,"confezioni"],arachidi:[350,"barattoli"],mandorle:[200,"buste da 200 g"],noci:[200,"buste da 200 g"],chia:[250,"buste"],sesamo:[200,"buste"],amido:[400,"confezioni"],ciocc:[100,"tavolette"],savoiardi:[200,"pacchi"],cotto:[80,"confezioni da 80 g"],};
 // Da comprare una volta al mese (dispensa che dura)
 const MESE=["avena","riso","risoint","rnero","quinoa","ble","pasta","cous","farina","pangr","gallette","tonno","ceci","fagioli","lentR","lent","passata","olio","soia","miele","cacao","arachidi","mandorle","noci","chia","sesamo","datteri","amido","parm","ciocc","savoiardi"];
 // Misure di casa per non pesare tutto: [grammi, nome singolare, nome plurale]
@@ -109,16 +109,15 @@ const FONTI={"@beardedscara":"https://www.instagram.com/beardedscara/","@jovaebb
 const POST={"B2":"DeHBLV9Nvua","H2":"DejUt5EtCYS","P3":"DejUt5EtCYS","D23":"Dc-50wvgLsR","B5":"DSiKXMIDANk","B7":"DTIKR6kjRzL","B9":"DXodY_FDT8S","B10":"Ddi8xactiax","B11":"DAyg156AMUS","B12":"DBbC6AtosiI","S7":"DXtkYEhjWBi","S8":"DBUVqn7g0OX","S9":"DgpTyDlCjkU","H1":"DdEE9fJtW0m","H3":"C8MVw0QAxy_","H4":"DTIKR6kjRzL","H5":"DfCQBYMDdEF","P2":"DdQ7PcTN13W","P10":"C6bpcV0iw2J","P13":"C14I1JqIm8p","P14":"DdyjSvTDOXO","P15":"C8_zHUCgd3B","D1":"C5DiQHwiYMj","D4":"DSX7XmDDGTj","D8":"DT0g6pNDMdJ","D13":"C6bpcV0iw2J","D14":"C84Y-bOIb3d","D16":"Ddi8xactiax","D25":"DbSwf-1NYdU","D26":"Da481jDCiee","D27":"DclFZjhCqY3","D28":"C2ZvvkkI4_I","X1":"C58DoEtKgAw"};
 
 // Ingredienti da finire nella settimana: le dosi si adattano alle confezioni intere (da 0,7 a 1,4 volte)
-const INTERI=["yogurt","ricotta","mozz","feta","fesa","cotto","salmAff","insalata","rucola","pomodorini","latte","albume","tonno","ceci","fagioli","avocado"];
+const INTERI=["yogurt","ricotta","mozz","feta","fesa","cotto","salmAff","insalata","rucola","pomodorini","latte","tonno","ceci","fagioli","avocado"];
 // Cosa fare di quello che può avanzare
-const AVANZI={pane:"Taglialo a fette e congelalo: va dal freezer al tostapane.",tortilla:"Congela quelle che avanzano, separate con carta forno: si scaldano in un minuto.",passata:"Congela l'avanzo in un contenitore: si usa nella settimana dopo.",albume:"Congela subito la parte che serve nel weekend, oppure usa 3 albumi d'uovo ogni 100 g.",verza:"Prendi la più piccola o mezza. Il resto a strisce, sbollentato 2 minuti e in freezer: va in brodi e padellate.",cavolfiore:"Cuoci tutta la testa: quello in più si congela o si aggiunge al purè.",latte:"Se trovi solo il litro, congela la metà in bottiglia (lascia spazio) oppure usalo per il caffè.",avocado:"La metà avanzata: limone sopra e pellicola a contatto, regge 1-2 giorni."};
+const AVANZI={pane:"Taglialo a fette e congelalo: va dal freezer al tostapane.",tortilla:"Congela quelle che avanzano, separate con carta forno: si scaldano in un minuto.",passata:"Congela l'avanzo in un contenitore: si usa nella settimana dopo.",verza:"Prendi la più piccola o mezza. Il resto a strisce, sbollentato 2 minuti e in freezer: va in brodi e padellate.",cavolfiore:"Cuoci tutta la testa: quello in più si congela o si aggiunge al purè.",latte:"Se trovi solo il litro, congela la metà in bottiglia (lascia spazio) oppure usalo per il caffè.",avocado:"La metà avanzata: limone sopra e pellicola a contatto, regge 1-2 giorni."};
 // Nome francese sullo scaffale, dove si trova se non è ovvio, alternativa se manca
 const FR={
 avena:["Flocons d'avoine","Colazione o bio","Muesli senza zuccheri aggiunti, o fiocchi ai 5 cereali"],
 yogurt:["Yaourt grec 0% ou skyr nature","Yogurt","Fromage blanc 0%: uguale, solo più liquido. Va bene anche il vaso da 1 kg"],
 latte:["Lait demi-écrémé 50 cl","","Qualsiasi latte, anche vegetale senza zucchero"],
 uova:["Œufs plein air (code 1) ou bio (code 0)"],
-albume:["Blanc d'œuf liquide","Vicino alle uova","3 albumi freschi ogni 100 g"],
 ricotta:["Ricotta","Formaggi italiani","Fromage frais léger o brousse"],
 mozz:["Mozzarella légère","","Mozzarella normale, un po' meno"],
 feta:["Feta","","Fromage de brebis o chèvre frais"],
@@ -216,14 +215,14 @@ oggi:["Prendi il barattolo, aggiungi il burro d'arachidi e i kiwi a cubetti (con
 {id:"B3",t:"c",n:"Baked oats mela e cannella",ing:[["avena",55],["uova",55],["yogurt",100],["mela",120],["latte",60],["noci",10]],cons:"Frigo 4 giorni · freezer 2 mesi",fz:true,
 pt:[[2,35,"Mescola avena, uova, yogurt, latte, cannella e un cucchiaino di lievito; aggiungi la mela a cubetti e le noci. Teglia a 180 °C per 30 minuti, poi taglia a quadrotti."]],
 oggi:["Quadrotto al microonde per 40 secondi, oppure freddo."]},
-{id:"B4",t:"c",n:"Egg muffin spinaci e feta con pane integrale",ing:[["uova",110],["albume",100],["spinaci",60],["feta",20],["pomodorini",40],["pane",70]],cons:"Frigo 4 giorni · freezer 2 mesi",fz:true,
-pt:[[2,25,"Sbatti uova e albume, unisci spinaci strizzati, feta e pomodorini. Negli stampi da muffin a 180 °C per 20 minuti."]],
+{id:"B4",t:"c",n:"Egg muffin spinaci e feta con pane integrale",ing:[["uova",110],["yogurt",80],["spinaci",60],["feta",20],["pomodorini",40],["pane",70]],cons:"Frigo 4 giorni · freezer 2 mesi",fz:true,
+pt:[[2,25,"Sbatti uova e yogurt greco (li tiene morbidi), unisci spinaci strizzati, feta e pomodorini. Negli stampi da muffin a 180 °C per 20 minuti."]],
 oggi:["Muffin al microonde per 40 secondi (dal freezer 1 minuto e mezzo). Tosta il pane."]},
 {id:"B5",t:"c",src:"@callmezucca",n:"Tortini magici senza farina mela e cannella",ing:[["uova",110],["yogurt",150],["mela",120],["avena",30],["miele",5],["mandorle",8]],cons:"Frigo 4 giorni · freezer 2 mesi",fz:true,
 pt:[[2,25,"Base dei tortini: uova, yogurt greco e miele. Aggiungi mela grattugiata, avena frullata e cannella. Negli stampini a 180 °C per 20 minuti (oppure in friggitrice a 160 °C per 15)."]],
 oggi:["Due tortini con le mandorle; si mangiano freddi o tiepidi."]},
-{id:"B6",t:"c",n:"Pancake proteici avena e banana",ing:[["avena",60],["uova",55],["albume",100],["banana",60],["yogurt",80],["frutti",60],["miele",5]],cons:"Si fanno al momento",fz:false,pt:[],
-oggi:["Frulla col minipimer avena, uovo, albume, banana e un pizzico di lievito.","Padella antiaderente a fuoco medio: un mestolino per pancake, 2 minuti per lato.","Yogurt, frutti di bosco scaldati e un filo di miele sopra."]},
+{id:"B6",t:"c",n:"Pancake proteici avena e banana",ing:[["avena",60],["uova",110],["banana",60],["yogurt",80],["frutti",60],["miele",5]],cons:"Si fanno al momento",fz:false,pt:[],
+oggi:["Frulla col minipimer avena, uova, banana e un pizzico di lievito.","Padella antiaderente a fuoco medio: un mestolino per pancake, 2 minuti per lato.","Yogurt, frutti di bosco scaldati e un filo di miele sopra."]},
 {id:"B7",t:"c",src:"@beardedscara",n:"Toast con formaggio di yogurt, uova e avocado",ing:[["pane",80],["yogurt",60],["uova",110],["avocado",30],["pomodorini",60],["arancia",120]],cons:"Si fa al momento",fz:false,pt:[],
 oggi:["Formaggio spalmabile: yogurt greco salato lasciato colare la notte in un colino con carta da cucina (oppure usalo così, è già denso).","Uova strapazzate in padella antiaderente, 2-3 minuti.","Pane tostato, formaggio di yogurt, uova, avocado e pomodorini. Arancia a parte."]},
 {id:"B8",t:"c",n:"Yogurt bowl con granola fatta in casa",ing:[["yogurt",200],["avena",40],["mandorle",10],["miele",8],["chia",5],["frutti",80],["banana",60]],cons:"Granola in barattolo per 2 settimane",fz:false,
@@ -376,8 +375,8 @@ oggi:["Patatine in friggitrice a 200 °C per 20 minuti, poi tienile da parte.","
 oggi:["Patate a cubetti in forno a 200 °C per 25 minuti.","Sgombro con fette d'arancia e timo negli ultimi 12 minuti.","Insalata cruda di finocchio, arancia e olio."]},
 {id:"D21",t:"d",pr:"B",n:"Pollo alla paprika con patate dolci e fagiolini",ing:[["pollo",170],["pdolci",210],["fagiolini",200],["olio",10],["yogurt",50]],cons:"Al momento",fz:false,pt:[],
 oggi:["Patate dolci a cubetti in friggitrice a 200 °C per 20 minuti.","Pollo con paprika affumicata e aglio, in padella o in friggitrice per 12 minuti.","Fagiolini al vapore, salsa di yogurt e paprika."]},
-{id:"D22",t:"d",pr:"U",n:"Tortilla spagnola fit con insalata",ing:[["uova",165],["albume",60],["patate",210],["cipolla",60],["olio",8],["insalata",100],["pomodorini",100]],cons:"Al momento",fz:false,pt:[],
-oggi:["Patate a fette sottili e cipolla in friggitrice a 180 °C per 15 minuti.","Unisci a uova e albume, padella coperta a fuoco basso per 8 minuti, poi gira.","Insalata e pomodorini."]},
+{id:"D22",t:"d",pr:"U",n:"Tortilla spagnola fit con insalata",ing:[["uova",165],["yogurt",60],["patate",210],["cipolla",60],["olio",8],["insalata",100],["pomodorini",100]],cons:"Al momento",fz:false,pt:[],
+oggi:["Patate a fette sottili e cipolla in friggitrice a 180 °C per 15 minuti.","Unisci alle uova sbattute con lo yogurt greco, padella coperta a fuoco basso per 8 minuti, poi gira.","Insalata e pomodorini."]},
 {id:"D23",t:"d",pr:"B",src:"@beardedscara",n:"Pollo alla piastra con parmigiana light",ing:[["pollo",150],["melanzane",200],["passata",120],["mozz",70],["parm",8],["uova",15],["farina",10],["pane",45],["olio",6]],cons:"Parmigiana fatta il martedì",fz:true,
 pt:[[2,35,"Parmigiana light: melanzane a fette passate in farina e uovo, cotte in forno a 200 °C per 15 minuti (non fritte). A strati con passata, mozzarella magra, parmigiano e basilico, altri 20 minuti. Una porzione per il sabato, il resto congelalo."]],
 oggi:["Scalda la parmigiana.","Pollo alla piastra con rosmarino, 3 minuti per lato. Pane integrale."]},
