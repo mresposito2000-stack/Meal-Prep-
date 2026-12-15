@@ -88,17 +88,19 @@ tahina:["Tahina",595,17,21,54,14,"Dispensa"],
 amido:["Amido di mais",350,0,88,0,5,"Dispensa"],
 ciocc:["Cioccolato fondente 85%",600,10,20,50,20,"Dispensa"],
 savoiardi:["Savoiardi",390,8,80,4,8,"Dispensa"],
-cotto:["Prosciutto cotto alta qualità",110,19,1,3.5,16,"Carne"]
+cotto:["Prosciutto cotto alta qualità",110,19,1,3.5,16,"Carne"],
+spalm:["Formaggio spalmabile light",150,9,5,10.5,7,"Latticini e uova"],
+verza:["Verza",27,2,5,0.2,2.5,"Frutta e verdura"]
 };
 
 // Come si comprano: [grammi per confezione, nome confezione]. Senza voce = a peso.
-const PACK={yogurt:[500,"vasetti da 500 g"],skyr:[450,"vasetti da 450 g"],latte:[1000,"brick da 1 l"],albume:[500,"brick da 500 g"],ricotta:[250,"vaschette da 250 g"],fiocchi:[200,"vasetti da 200 g"],mozz:[125,"mozzarelle"],feta:[200,"panetti da 200 g"],parm:[200,"pezzi da 200 g"],pane:[500,"pagnotte da 500 g"],gallette:[130,"pacchi"],pangr:[500,"pacchi"],farina:[1000,"pacchi da 1 kg"],riso:[1000,"pacchi da 1 kg"],risoint:[1000,"pacchi da 1 kg"],rnero:[500,"pacchi da 500 g"],quinoa:[500,"pacchi da 500 g"],farro:[500,"pacchi da 500 g"],orzo:[500,"pacchi da 500 g"],pasta:[500,"pacchi da 500 g"],cous:[500,"pacchi da 500 g"],avena:[500,"pacchi da 500 g"],fesa:[150,"vaschette"],salmAff:[100,"confezioni da 100 g"],salmoneS:[500,"buste da 500 g"],trota:[400,"confezioni da 400 g"],gamberi:[400,"buste da 400 g"],tonno:[80,"scatolette da 80 g"],ceci:[240,"lattine"],fagioli:[240,"lattine"],lentR:[500,"pacchi da 500 g"],lent:[500,"pacchi da 500 g"],piselli:[1000,"buste da 1 kg"],spinaci:[1000,"buste da 1 kg"],fagiolini:[1000,"buste da 1 kg"],asparagi:[400,"buste"],frutti:[500,"buste da 500 g"],insalata:[150,"buste"],rucola:[125,"buste"],pomodorini:[500,"vaschette da 500 g"],datteri:[250,"confezioni"],passata:[700,"bottiglie da 700 g"],olio:[1000,"bottiglie da 1 l"],soia:[250,"bottiglie"],miele:[500,"barattoli"],cacao:[250,"confezioni"],arachidi:[350,"barattoli"],mandorle:[200,"buste da 200 g"],noci:[200,"buste da 200 g"],chia:[250,"buste"],sesamo:[200,"buste"],tahina:[300,"barattoli"],amido:[400,"confezioni"],ciocc:[100,"tavolette"],savoiardi:[200,"pacchi"],cotto:[150,"vaschette"]};
+const PACK={yogurt:[500,"vasetti da 500 g"],skyr:[450,"vasetti da 450 g"],latte:[1000,"brick da 1 l"],albume:[500,"brick da 500 g"],ricotta:[250,"vaschette da 250 g"],fiocchi:[200,"vasetti da 200 g"],mozz:[125,"mozzarelle"],feta:[200,"panetti da 200 g"],parm:[200,"pezzi da 200 g"],pane:[500,"pagnotte da 500 g"],gallette:[130,"pacchi"],pangr:[500,"pacchi"],farina:[1000,"pacchi da 1 kg"],riso:[1000,"pacchi da 1 kg"],risoint:[1000,"pacchi da 1 kg"],rnero:[500,"pacchi da 500 g"],quinoa:[500,"pacchi da 500 g"],farro:[500,"pacchi da 500 g"],orzo:[500,"pacchi da 500 g"],pasta:[500,"pacchi da 500 g"],cous:[500,"pacchi da 500 g"],avena:[500,"pacchi da 500 g"],fesa:[150,"vaschette"],salmAff:[100,"confezioni da 100 g"],salmoneS:[500,"buste da 500 g"],trota:[400,"confezioni da 400 g"],gamberi:[400,"buste da 400 g"],tonno:[80,"scatolette da 80 g"],ceci:[240,"lattine"],fagioli:[240,"lattine"],lentR:[500,"pacchi da 500 g"],lent:[500,"pacchi da 500 g"],piselli:[1000,"buste da 1 kg"],spinaci:[1000,"buste da 1 kg"],fagiolini:[1000,"buste da 1 kg"],asparagi:[400,"buste"],frutti:[500,"buste da 500 g"],insalata:[150,"buste"],rucola:[125,"buste"],pomodorini:[500,"vaschette da 500 g"],datteri:[250,"confezioni"],passata:[700,"bottiglie da 700 g"],olio:[1000,"bottiglie da 1 l"],soia:[250,"bottiglie"],miele:[500,"barattoli"],cacao:[250,"confezioni"],arachidi:[350,"barattoli"],mandorle:[200,"buste da 200 g"],noci:[200,"buste da 200 g"],chia:[250,"buste"],sesamo:[200,"buste"],tahina:[300,"barattoli"],amido:[400,"confezioni"],ciocc:[100,"tavolette"],savoiardi:[200,"pacchi"],cotto:[150,"vaschette"],spalm:[150,"vaschette da 150 g"]};
 // Da comprare una volta al mese (dispensa che dura)
 const MESE=["avena","riso","risoint","rnero","quinoa","farro","orzo","pasta","cous","farina","pangr","gallette","tonno","ceci","fagioli","lentR","lent","passata","olio","soia","miele","cacao","arachidi","mandorle","noci","chia","sesamo","tahina","datteri","amido","parm","ciocc","savoiardi"];
 // Misure di casa per non pesare tutto: [grammi, nome singolare, nome plurale]
 const MISURE={olio:[10,"cucchiaio","cucchiai"],soia:[10,"cucchiaio","cucchiai"],miele:[7,"cucchiaino","cucchiaini"],arachidi:[15,"cucchiaio","cucchiai"],tahina:[10,"cucchiaio","cucchiai"],chia:[5,"cucchiaino","cucchiaini"],sesamo:[5,"cucchiaino","cucchiaini"],cacao:[5,"cucchiaino","cucchiaini"],parm:[5,"cucchiaio","cucchiai"],amido:[5,"cucchiaino","cucchiaini"],mandorle:[10,"manciata piccola","manciate piccole"],noci:[8,"gheriglio e mezzo","gherigli"]};
 
-const FONTI={"@beardedscara":"https://www.instagram.com/beardedscara/","@jovaebbasta":"https://www.instagram.com/jovaebbasta/","@laregoladelpiatto":"https://www.instagram.com/laregoladelpiatto/","@christian.boceda":"https://www.instagram.com/christian.boceda/","@cookist":"https://www.instagram.com/cookist/","@callmezucca":"https://www.instagram.com/callmezucca/","@dietista.paolastavolone":"https://www.instagram.com/dietista.paolastavolone/","@ilpugliesechecucina":"https://www.instagram.com/ilpugliesechecucina/","@alessandroscuderipizza":"https://www.instagram.com/alessandroscuderipizza/","Raccolta cucina sana":"https://www.instagram.com/federico.__.esposito/saved/cucina-sana/1794240971644251/"};
+const FONTI={"@beardedscara":"https://www.instagram.com/beardedscara/","@jovaebbasta":"https://www.instagram.com/jovaebbasta/","@laregoladelpiatto":"https://www.instagram.com/laregoladelpiatto/","@christian.boceda":"https://www.instagram.com/christian.boceda/","@cookist":"https://www.instagram.com/cookist/","@callmezucca":"https://www.instagram.com/callmezucca/","@dietista.paolastavolone":"https://www.instagram.com/dietista.paolastavolone/","@ilpugliesechecucina":"https://www.instagram.com/ilpugliesechecucina/","@alessandroscuderipizza":"https://www.instagram.com/alessandroscuderipizza/","@laura.foodblog":"https://www.instagram.com/laura.foodblog/","@unastellaincucina":"https://www.instagram.com/unastellaincucina/","Raccolta cucina sana":"https://www.instagram.com/federico.__.esposito/saved/cucina-sana/1794240971644251/"};
 
 // Tipi: c colazione · p pranzo da meal prep · h pranzo veloce del martedì · d cena · s spuntino · x sgarro furbo
 // Proteina: R carne rossa · B carne bianca · PM pesce magro · PG pesce grasso · U uova · L legumi
@@ -131,6 +133,11 @@ oggi:["Yogurt nella ciotola, granola, frutti di bosco, banana e chia."]},
 oggi:["Monta il miele con le fruste finché schiarisce, poi aggiungi 1 cucchiaino di caffè solubile e 1 cucchiaio d'acqua calda e rimonta: diventa una spuma.","Skyr e avena nella ciotola, la crema sopra, kiwi e mandorle."]},
 {id:"B10",t:"c",src:"@beardedscara",n:"Crêpes 1-2-3 con ricotta e frutti di bosco",ing:[["farina",45],["uova",110],["latte",120],["ricotta",60],["frutti",80],["miele",5]],cons:"Si fanno al momento",fz:false,pt:[],
 oggi:["Pastella: farina, uova e un po' di latte, poi il resto del latte e un pizzico di sale (resta liquida, è normale).","Padella antiaderente appena unta: un mestolo, 1 minuto per lato.","Farcisci con ricotta e miele, frutti di bosco scaldati sopra."]},
+{id:"B11",t:"c",src:"@dietista.paolastavolone",n:"Overnight oats al tiramisù",ing:[["avena",50],["latte",100],["yogurt",150],["chia",10],["miele",8],["cacao",8],["banana",80]],cons:"Frigo 3 giorni",fz:false,
+pt:[[5,10,"Nei barattoli: avena, latte, un caffè freddo senza zucchero, chia, miele e metà del cacao. Mescola, copri con lo yogurt greco e chiudi."]],
+oggi:["Prendi il barattolo, spolvera il resto del cacao e aggiungi la banana a rondelle."]},
+{id:"B12",t:"c",src:"@dietista.paolastavolone",n:"Pancake con rondelle di mela e cannella",ing:[["avena",45],["uova",55],["latte",80],["mela",120],["yogurt",120],["noci",12]],cons:"Si fanno al momento",fz:false,pt:[],
+oggi:["Frulla avena, uovo e latte. Taglia la mela a rondelle sottili.","Padella antiaderente calda: un mestolino di pastella, una rondella di mela al centro e cannella. Coperchio, 2-3 minuti, poi gira.","Servi con yogurt greco, la mela rimasta e le noci."]},
 
 // SPUNTINI
 {id:"S1",t:"s",n:"Yogurt greco, pera e mandorle",ing:[["yogurt",170],["pera",150],["mandorle",12]],cons:"Si porta intero",fz:false,pt:[],oggi:["Yogurt nel vasetto, pera intera, mandorle in un sacchettino."]},
@@ -148,6 +155,9 @@ pt:[[4,30,"Base: gallette sbriciolate con un cucchiaio d'acqua, pressate in uno 
 oggi:["Una fetta nel contenitore."]},
 {id:"S8",t:"s",src:"Raccolta cucina sana",n:"Mousse di cachi e cacao con skyr",ing:[["cachi",200],["cacao",8],["skyr",100]],cons:"Frigo 2 giorni",fz:false,pt:[],
 oggi:["La sera prima: frulla il cachi maturo col cacao (un cucchiaino per cachi) e metti in frigo in un vasetto.","Skyr sotto, mousse sopra."]},
+{id:"S9",t:"s",src:"@beardedscara",n:"Tortino soffice allo yogurt e mirtilli",ing:[["uova",55],["yogurt",100],["amido",16],["miele",7],["frutti",50]],cons:"Frigo 4 giorni",fz:false,
+pt:[[4,20,"Mescola uova, yogurt greco, amido e miele, dividi negli stampini e metti sopra i frutti di bosco. Friggitrice (o forno) a 160 °C per 15-20 minuti."]],
+oggi:["Prendi il tortino dal frigo: è buono freddo."]},
 
 // PRANZO VELOCE DEL MARTEDÌ (giorno di spesa e prep: 10-15 minuti, si può anche portare)
 {id:"H1",t:"h",pr:"PM",src:"@beardedscara",n:"Wrap bilanciato al tonno",ing:[["tortilla",120],["tonno",120],["yogurt",50],["insalata",50],["pomodorini",80],["cipolla",20],["avocado",40],["olio",5]],cons:"Al momento",fz:false,pt:[],
@@ -158,6 +168,8 @@ oggi:["Quinoa sciacquata in acqua bollente per 12 minuti.","Gamberi (scongelati 
 oggi:["Frulla un terzo dei pomodorini con olio e sale: è la salsetta che lega.","Pasta al dente, raffreddata sotto l'acqua, condita con la salsa, i pomodorini tagliati, la mozzarella a dadini, il tonno e il basilico."]},
 {id:"H4",t:"h",pr:"PG",src:"@beardedscara",n:"Wrap al salmone affumicato e formaggio di yogurt",ing:[["tortilla",120],["salmAff",80],["yogurt",80],["rucola",30],["cetriolo",80],["avocado",30]],cons:"Al momento",fz:false,pt:[],
 oggi:["Yogurt greco con sale, limone ed erba cipollina spalmato sulle tortillas.","Salmone, rucola, cetriolo a fette sottili e avocado. Arrotola e taglia."]},
+{id:"H5",t:"h",pr:"PM",src:"@dietista.paolastavolone",n:"Pasta al pesto di broccoli e gamberi",ing:[["pasta",85],["gamberi",150],["broccoli",200],["mandorle",12],["olio",5]],cons:"Al momento",fz:false,pt:[],
+oggi:["Broccoli lessati per 8 minuti, poi frullati con olio e un po' d'acqua di cottura: è il pesto.","Pasta nella stessa acqua. Intanto i gamberi (scongelati in frigo la notte) in padella con aglio per 3 minuti.","Unisci tutto e completa con le mandorle tritate (al posto dei pistacchi)."]},
 
 // PRANZI DEL MEAL PREP (A carne bianca · B carne rossa · C legumi)
 {id:"P1",t:"p",pr:"B",n:"Pollo teriyaki fit con riso e broccoli",ing:[["pollo",160],["riso",80],["broccoli",200],["soia",15],["miele",8],["olio",8],["sesamo",4]],cons:"Frigo 3 giorni · freezer 2 mesi",fz:true,
@@ -196,6 +208,15 @@ oggi:["Microonde per 2-3 minuti con un cucchiaio d'acqua. Parmigiano al momento.
 {id:"P12",t:"p",pr:"L",n:"Burger di ceci e spinaci con quinoa e verdure",ing:[["ceci",150],["spinaci",60],["avena",15],["uova",30],["quinoa",60],["zucchine",120],["peperoni",100],["olio",10],["yogurt",40]],cons:"Frigo 4 giorni · freezer 3 mesi",fz:true,
 pt:[[1,15,"Quinoa sciacquata, in acqua per 12 minuti."],[4,20,"Burger: schiaccia i ceci con gli spinaci strizzati, l'avena, l'uovo, l'aglio e il cumino. Forma i burger e mettili in friggitrice a 190 °C per 12 minuti, girandoli."],[2,25,"Zucchine e peperoni a cubetti in forno a 200 °C per 25 minuti."]],
 oggi:["Scalda per 2 minuti. Salsa di yogurt, limone ed erba cipollina a parte."]},
+{id:"P13",t:"p",pr:"B",src:"@laura.foodblog",n:"Pollo agli agrumi con riso e fagiolini",ing:[["pollo",170],["arancia",120],["limone",20],["cipolla",40],["farina",12],["riso",50],["fagiolini",150],["olio",10]],cons:"Frigo 3 giorni · freezer 2 mesi",fz:true,
+pt:[[1,15,"Cuoci il riso."],[3,25,"Bocconcini di pollo passati nella farina e rosolati con olio e cipolla. Aggiungi il succo di arancia e limone, coperchio per 10 minuti, poi un goccio d'acqua e altri 5-10 minuti: si forma la cremina."],[3,8,"Fagiolini al vapore per 8 minuti."]],
+oggi:["Microonde per 2-3 minuti. Pepe e scorza d'arancia sopra."]},
+{id:"P14",t:"p",pr:"R",src:"@christian.boceda",n:"Girelle di manzo con spinaci e mozzarella, farro a parte",ing:[["macinato",140],["spalm",20],["spinaci",80],["pomodorini",60],["mozz",30],["pangr",8],["farro",65],["olio",6]],cons:"Frigo 3 giorni · freezer 2 mesi",fz:true,
+pt:[[1,30,"Farro in acqua salata (25-30 minuti)."],[2,40,"Stendi il macinato sottile su carta forno. Spalma il formaggio, aggiungi spinaci ben strizzati, pomodorini a fette e mozzarella. Arrotola con la carta, taglia a girelle, pangrattato e un filo d'olio: forno a 190 °C per 25-30 minuti."]],
+oggi:["Microonde per 2-3 minuti, farro accanto."]},
+{id:"P15",t:"p",pr:"L",src:"@dietista.paolastavolone",n:"Focaccia di lenticchie rosse con peperoni e mozzarella",ing:[["lentR",100],["peperoni",120],["pomodorini",80],["passata",60],["mozz",60],["rucola",30],["olio",8]],cons:"Frigo 4 giorni · freezer 2 mesi",fz:true,
+pt:[[2,35,"Lenticchie in ammollo per almeno 2 ore (mettile appena torni dalla spesa), scolale e frullale con il doppio del loro peso da secche in acqua, sale e olio. Versa in teglia su carta forno, 180 °C per 10 minuti; poi passata, peperoni sottili, pomodorini, mozzarella e origano, altri 15-20 minuti. Taglia a quadrotti."]],
+oggi:["Buona fredda, oppure 4 minuti in friggitrice a 180 °C. Rucola al momento."]},
 
 // CENE
 {id:"D1",t:"d",pr:"PM",src:"@jovaebbasta",n:"Calamari alla mediterranea al forno con pane",ing:[["calamari",250],["pomodorini",150],["parm",10],["pangr",20],["olio",8],["pane",80]],cons:"Pesce fresco comprato oggi",fz:false,pt:[],
@@ -257,6 +278,14 @@ oggi:["Scalda la parmigiana.","Pollo alla piastra con rosmarino, 3 minuti per la
 {id:"D24",t:"d",pr:"PM",n:"Riso alla cantonese fit con gamberi",ing:[["riso",75],["gamberi",150],["piselli",80],["uova",55],["zucchine",100],["carote",60],["soia",10],["olio",8]],cons:"Gamberi surgelati: in frigo la sera prima",fz:false,
 pt:[[1,0,"Cuoci il riso della cantonese e congelalo: il riso freddo salta meglio."]],
 oggi:["Wok rovente: carote, zucchine e piselli per 4 minuti.","Gamberi per 2 minuti, poi l'uovo strapazzato.","Riso e soia, salta 3 minuti a fuoco alto."]},
+{id:"D25",t:"d",pr:"PG",src:"@beardedscara",n:"Crêpes alle zucchine con salmone affumicato",ing:[["zucchine",140],["farina",60],["uova",55],["spalm",70],["salmAff",90],["pomodorini",100],["olio",4]],cons:"Al momento",fz:false,pt:[],
+oggi:["Frulla zucchine, farina, uovo, 70 ml d'acqua a testa, sale e pepe.","Padella antiaderente appena unta: un mestolo per crêpe, 2 minuti per lato.","Farcisci con formaggio spalmabile, salmone affumicato e fettine di pomodoro."]},
+{id:"D26",t:"d",pr:"B",src:"@dietista.paolastavolone",n:"Spiedini croccanti di pollo e zucchine con patate dolci",ing:[["pollo",170],["zucchine",150],["yogurt",20],["pangr",25],["pdolci",220],["insalata",80],["olio",8]],cons:"Al momento",fz:false,pt:[],
+oggi:["Patate dolci a cubetti in forno a 200 °C per 25 minuti.","Pollo a cubetti e zucchine a rondelle: condisci con yogurt greco, paprika e aglio, infilza sugli spiedini e passa nel pangrattato.","Friggitrice a 180 °C per 15-17 minuti. Insalata a parte."]},
+{id:"D27",t:"d",pr:"U",src:"@dietista.paolastavolone",n:"Burger di zucchine e ricotta con pane e insalata",ing:[["zucchine",250],["uova",55],["ricotta",130],["pangr",25],["parm",10],["pane",45],["insalata",80],["olio",4]],cons:"Al momento",fz:false,pt:[],
+oggi:["Zucchine grattugiate, 5 minuti in padella, poi strizzale bene.","Mescola con uovo, ricotta, pangrattato, parmigiano, sale e pepe e forma i burger.","Padella antiaderente con un filo d'olio, 4-5 minuti per lato. Pane e insalata."]},
+{id:"D28",t:"d",pr:"B",src:"@unastellaincucina",n:"Involtini di pollo e verza con cuore filante e patate",ing:[["pollo",160],["verza",150],["cotto",35],["mozz",35],["patate",270],["olio",8]],cons:"Al momento",fz:false,pt:[],
+oggi:["Patate a spicchi in friggitrice a 200 °C per 22 minuti.","Sbollenta le foglie di verza per 3 minuti. Su ogni fettina di pollo: verza, cotto e mozzarella, poi arrotola e chiudi con uno stecchino.","Padella con un filo d'olio, 10-15 minuti girandoli. La verza che avanza saltala accanto."]},
 
 // SGARRO FURBO: idee facoltative per il lunedì sera (non entrano nella spesa)
 {id:"X1",t:"x",src:"@alessandroscuderipizza",n:"Pizza fit in teglia con prosciutto cotto e funghi",ing:[["farina",110],["yogurt",80],["passata",100],["mozz",80],["cotto",50],["funghi",80],["olio",5]],cons:"Al momento",fz:false,pt:[],
@@ -273,9 +302,9 @@ oggi:["Frulla yogurt, frutti di bosco e miele, versa negli stampi da ghiacciolo:
 const GIORNI=["Martedì","Mercoledì","Giovedì","Venerdì","Sabato","Domenica","Lunedì"];
 const SETTIMANE=[
 {nome:"Settimana 1",c:["B7","B1","B4","B1","B4","B6","B9"],p:["H1","P1","P2","P3","P1","P2","P3"],s:["S4","S3","S1","S3","S5","S6","S1"],d:["D1","D2","D3","D4","D5","D6","X"]},
-{nome:"Settimana 2",c:["B10","B2","B3","B2","B3","B7","B8"],p:["H2","P4","P5","P6","P4","P5","P6"],s:["S6","S7","S4","S7","S1","S5","S7"],d:["D7","D8","D9","D10","D11","D12","X"]},
-{nome:"Settimana 3",c:["B6","B1","B5","B1","B5","B10","B9"],p:["H3","P7","P8","P9","P7","P8","P9"],s:["S1","S2","S8","S2","S6","S4","S2"],d:["D13","D14","D15","D16","D17","D18","X"]},
-{nome:"Settimana 4",c:["B7","B2","B4","B2","B4","B6","B8"],p:["H4","P10","P11","P12","P10","P11","P12"],s:["S5","S3","S8","S3","S1","S6","S4"],d:["D19","D20","D21","D22","D23","D24","X"]}
+{nome:"Settimana 2",c:["B10","B2","B3","B2","B3","B7","B8"],p:["H2","P4","P5","P6","P4","P5","P6"],s:["S6","S7","S4","S7","S1","S5","S7"],d:["D7","D8","D9","D10","D11","D25","X"]},
+{nome:"Settimana 3",c:["B6","B11","B5","B11","B5","B10","B9"],p:["H5","P7","P14","P15","P7","P14","P15"],s:["S1","S2","S8","S2","S6","S4","S2"],d:["D13","D14","D15","D27","D28","D18","X"]},
+{nome:"Settimana 4",c:["B7","B2","B4","B2","B4","B12","B8"],p:["H4","P13","P11","P12","P13","P11","P12"],s:["S5","S9","S8","S9","S1","S6","S4"],d:["D19","D20","D26","D22","D23","D24","X"]}
 ];
 const SPEZIE=["Sale e pepe","Aglio","Paprika dolce e affumicata","Curry, curcuma, cumino","Zenzero in polvere","Cannella e vaniglia","Origano, rosmarino, timo","Prezzemolo, basilico, erba cipollina","Capperi e olive","Lievito per dolci e bicarbonato","Aceto e senape","Caffè solubile","Alloro e noce moscata"];
 const CONSIGLI=[
