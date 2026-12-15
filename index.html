@@ -170,6 +170,12 @@ a{color:var(--pra)}
 .it .ie{flex:none;width:22px;text-align:center}
 .gq{display:block;margin:6px 0 2px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--pra) 8%,var(--sf));font-size:14px;line-height:1.35;color:var(--mut)}
 .gq b{color:var(--ink);font-size:15px}
+.dv{display:block;margin:8px 0;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--sf);font-size:14px;line-height:1.4}
+.dt{display:block;font-weight:700;font-size:15px;color:var(--ink)}.dn,.dl{display:block;color:var(--mut)}.dl{margin-top:8px}
+.ds{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}.ds>span{padding:6px 10px;border-radius:10px;background:color-mix(in srgb,var(--pra) 12%,var(--sf));color:var(--ink)}.ds>.du{grid-column:1/-1}.ds b{font-size:18px;white-space:nowrap}
+.dw{display:flex;align-items:center;gap:8px;margin-top:8px;color:var(--mut)}.dw input.cw,.step .dw input.cw{width:96px;height:44px;min-height:44px;margin:0;padding:0 10px;flex:none}
+.pd{margin:0 0 8px;font-size:15px}.ddv summary{display:flex;align-items:center;min-height:44px}
+.quattro{font-size:14px}.quattro td.n{white-space:normal}.quattro th,.quattro td{padding:8px 4px}
 </style>
 </head>
 <body>
@@ -259,24 +265,14 @@ function buy(i,g){
  const d=ING[i],pk=PACK[i]&&[packOf(i),lab(i)];
  if(pk){const n=Math.max(1,Math.ceil(g/pk[0]-0.08));return `${n} ${n>1?pk[1]:sing(pk[1])}`}
  if(d[7]){const n=Math.max(1,Math.ceil(g/d[7]-0.15));return `${n} ${n>1?d[8]:sing(d[8])}`}
- return g>=1000?(Math.ceil(g/100)/10).toLocaleString("it-IT")+" kg":Math.ceil(g/50)*50+" g";
+ g*=SCARTO[i]||1;return g>=1000?(Math.ceil(g/100)/10).toLocaleString("it-IT")+" kg":Math.ceil(g/50)*50+" g";
 }
-// Resa da crudo a cotto (stima): per dividere il cotto in porzioni
-const COTTO={riso:2.6,risoint:2.5,rnero:2.4,quinoa:2.7,ble:2.3,pasta:2.2,cous:2.4,lent:2.5,pollo:.75,tacchino:.75,manzo:.7,macinato:.75,patate:.8,pdolci:.8,zucchine:.65,peperoni:.6,cavolfiore:.7,broccoli:.9,melanzane:.6};
 const g1=g=>Math.round(g).toLocaleString("it-IT")+" g";
 function exact(i,g){
  const d=ING[i];let s=(i==="latte"||i==="albume")?Math.round(g)+" ml":g1(g);
  if(d[7]){const n=g/d[7];s+=` (${(Math.round(n*10)/10).toLocaleString("it-IT")} ${n>1?d[8]:sing(d[8])})`}
  else if(MISURE[i]){const[m,sg,pl]=MISURE[i];const n=Math.round(g/m*2)/2;s+=` (${fr(Math.max(.5,n))} ${n>1?pl:sg})`}
  return s;
-}
-function gramTable(id,n){
- const r=BY[id],k=kK(),tot=1+k;
- const rows=ings(r).map(([i,g])=>{const c=COTTO[i];
-  return `<tr><td>${esc(ING[i][0])}</td><td class="n"><b>${esc(exact(i,g*n*tot))}</b>${c?`<br><span class="note">cotto ≈ ${g1(g*n*tot*c)}</span>`:""}</td><td class="n">${esc(exact(i,g))}${c?`<br><span class="note">cotto ≈ ${g1(g*c)}</span>`:""}</td><td class="n">${esc(exact(i,g*k))}${c?`<br><span class="note">cotto ≈ ${g1(g*k*c)}</span>`:""}</td></tr>`}).join("");
- const sF=Math.round(100/(n*tot)*10)/10,sK=Math.round(100*k/(n*tot)*10)/10;
- return `<details class="aisle" open id="g-${id}"><summary>${esc(r.n)}<small>${n} Fede + ${n} Katia</small></summary><div style="padding:0 12px 12px"><div class="scroll" style="overflow-x:auto"><table class="ingr"><thead><tr><th>Crudo</th><th style="text-align:right">Totale da cucinare</th><th style="text-align:right">Porzione Fede<br>× ${n}</th><th style="text-align:right">Porzione Katia<br>× ${n}</th></tr></thead><tbody>${rows}</tbody></table></div>
- <p class="note" style="margin:8px 0 0">Per dividere: pesa ogni componente cotto e mettine il <b>${sF.toLocaleString("it-IT")}%</b> in ciascun contenitore di Fede e il <b>${sK.toLocaleString("it-IT")}%</b> in ciascuno di Katia. Il peso da cotto è una stima: se la pentola pesa diverso, valgono le percentuali.</p></div></details>`;
 }
 // Nel prep: solo gli ingredienti nominati nel passaggio
 const STOPW=new Set(["fresco","fresca","freschi","filetti","surgelati","surgelato","surgelate","naturale","parz.","scremato","integrale","integrali","europeo","chicco","lungo","liquido","magro","magra","affettata","puliti","busta","categoria","extravergine","100%","petto","fesa","polpa","greco","dolci","secchi","lessati","cotti","rosso","rosse","bianco","verde","amaro"]);
@@ -288,7 +284,32 @@ function stepIng(r,tx){
   return ws.some(w=>T.includes(w.length>5?w.slice(0,w.length-2):w));
  });
 }
-const exactT=(i,g)=>(i==="latte"||i==="albume")?Math.round(g)+" ml":ING[i][7]&&!["pane","tortilla"].includes(i)?`${Math.round(g)} g (${(Math.round(g/ING[i][7]*10)/10).toLocaleString("it-IT")} ${g/ING[i][7]>1?ING[i][8]:sing(ING[i][8])})`:Math.round(g)+" g";
+const exactT=(i,g)=>i==="uova"?(n=>n+(n>1?" uova":" uovo"))(Math.max(1,Math.round(g/ING.uova[7]))):(i==="latte"||i==="albume")?Math.round(g)+" ml":ING[i][7]&&!["pane","tortilla"].includes(i)?`${Math.round(g)} g (${(Math.round(g/ING[i][7]*10)/10).toLocaleString("it-IT")} ${g/ING[i][7]>1?ING[i][8]:sing(ING[i][8])})`:Math.round(g)+" g";
+// ---- Si cucina insieme, si divide da cotto ----
+const fill=(r,s,N)=>{const t=r.pz?(r.pz[0]+r.pz[1])*N:0;return s.replace(/\{tot\}/g,t).replace(/\{meta\}/g,Math.round(t/2))};
+const ptx=(r,t,N)=>fill(r,((t[3]?COME[t[3]]+" ":"")+t[2]).trim(),N);
+// Tutto ciò che di una ricetta si cuoce e si divide a peso: preparazioni miste, poi ingredienti cotti da soli
+function parti(r){
+ if(r.noDiv)return [];
+ const G=Object.fromEntries(ings(r)),out=[],cop=new Set(r.pz?r.pz[4].split(" "):[]);
+ (r.pa||[]).forEach(([s,n,x])=>{let g=0;x.split(" ").forEach(y=>{const [i,f]=y.split(":");cop.add(i);g+=G[i]*(f?+f:COTTO[i]||1)});out.push({s,n,g})});
+ SOLI.forEach(i=>{if(!(i in G)||cop.has(i))return;
+  const s=r.pt.findIndex(t=>t[0]<=4&&(t[3]?t[3]===i:stepIng(r,t[2]).some(([x])=>x===i)));
+  out.push({s,n:nomeC(i),g:G[i]*(COTTO[i]||1),c:s>=0&&r.pt[s][3]})});
+ return out;
+}
+const coperti=r=>new Set([...(r.pz?r.pz[4].split(" "):[]),...(r.pa||[]).flatMap(p=>p[2].split(" ").map(y=>y.split(":")[0])),...(r.noDiv?[]:SOLI)]);
+const nomeC=i=>ING[i][0].split(" (")[0].replace(" europeo a chicco lungo","").replace(/ (surgelati|surgelata|surgelate|fresco)$/,"");
+const r5=g=>(g<100?Math.round(g):Math.round(g/5)*5).toLocaleString("it-IT")+" g";
+// righe: {l: etichetta, f: grammi Fede, k: grammi Katia, n: quante porzioni, t: tieni tutto insieme}
+function dv(key,tit,righe){
+ const est=righe.reduce((a,x)=>a+(x.f+x.k)*x.n,0),w=+(lget("mp2-cw-"+key)||0),s=w?w/est:1,b=g=>`<b data-g="${g}">${r5(g*s)}</b>`;
+ return `<span class="dv" data-e="${est}"><span class="dt">⚖️ ${esc(tit)}</span><span class="dn">Quando è pronto pesa circa ${r5(est)} in tutto. Dividi così:</span>${righe.map(x=>`${x.l?`<span class="dl">${esc(x.l)}</span>`:""}<span class="ds">${x.t?`<span class="du">Metti da parte ${b((x.f+x.k)*x.n)}, si divide a cena</span>`:`<span>Fede ${b(x.f)}${x.n>1?` × ${x.n}`:""}</span><span>Katia ${b(x.k)}${x.n>1?` × ${x.n}`:""}</span>`}</span>`).join("")}<label class="dw">La bilancia dice <input class="cw" data-cw="${key}" type="number" inputmode="numeric" min="0" max="9999" value="${w||""}" placeholder="${Math.round(est)}"> g</label></span>`;
+}
+const dvPezzi=(r,N)=>r.pz?`<span class="dv"><span class="dt">🍽️ ${(r.pz[0]+r.pz[1])*N} ${esc(r.pz[2])} uguali</span><span class="ds"><span>Fede <b>${r.pz[0]}</b>${N>1?` × ${N}`:""}</span><span>Katia <b>${r.pz[1]}</b>${N>1?` × ${N}`:""}</span></span></span>`:"";
+const quante=(r,w)=>w==null||!prepped(r)?1:Math.max(1,["c","m","p","s"].reduce((a,t)=>a+SETTIMANE[w][t].filter(x=>x===r.id).length,0));
+const dividi=(r,N,w)=>dvPezzi(r,N)+parti(r).map((p,x)=>dv(`${w==null?"x":blockFor(w)}-${r.id}-${x}`,p.n,[{f:p.g,k:p.g*kK(),n:N}])).join("");
+const perDue=r=>ings(r).filter(([i])=>!MINOR.has(i)||i==="uova").map(([i,g])=>`${esc(nomeC(i).toLowerCase())} ${exactT(i,g*(1+kK()))}`).join(", ");
 const EMOD=(W,d)=>{const r=BY[W.p[d]];return r?emo(r)[0]:"🍽️"};
 const eur=n=>n.toLocaleString("it-IT",{style:"currency",currency:"EUR",maximumFractionDigits:0});
 const slotsOf=(W,d)=>SLOTS.map(([t])=>W[t][d]);
@@ -356,7 +377,8 @@ function mealCard(id,t,d){
  const r=BY[id],mF=mac(r),mK=mac(r,kK()),f=from(r,d);
  return `<article class="meal ${CLS[r.t]}">${head(SLOTEMO[t],t==="p"?TIPO[r.t]:PASTO[t],`<span class="kc">Fede <b>${Math.round(mF.k)}</b> · Katia <b>${Math.round(mK.k)}</b> kcal</span>`)}
  <h4>${esc(r.n)}</h4>${t==="p"?`<p class="who">${esc(lunchWho(d,r))}</p>`:""}${f?`<span class="from">${f==="Dal frigo"?"🧊 ":"❄️ "}${f}</span>`:""}${heatNote(r,f)}
- <ol>${r.oggi.map(s=>`<li>${esc(s)}</li>`).join("")}</ol><div class="row" style="justify-content:space-between"><button class="lnk" data-r="${id}">Dosi e ricetta</button>${postLink(r)}</div></article>`;
+ ${prepped(r)?(r.pz?`<p class="pd"><b>Fede ${r.pz[0]} ${esc(r.pz[2])}, Katia ${r.pz[1]}</b></p>`:""):`<p class="pd"><b>Da crudo, per due:</b> ${perDue(r)}.</p>`}
+ <ol>${r.oggi.map(s=>`<li>${esc(fill(r,s,1))}</li>`).join("")}</ol>${!prepped(r)&&(r.pz||parti(r).length)?`<details class="ddv"><summary class="lnk">Dividi le porzioni da cotto</summary>${dividi(r,1,CW)}</details>`:""}<div class="row" style="justify-content:space-between"><button class="lnk" data-r="${id}">Dosi e ricetta</button>${postLink(r)}</div></article>`;
 }
 function dayTot(W,d){const F={k:0,p:0};slotsOf(W,d).forEach(id=>{if(id==="X")return;const m=mac(BY[id]);F.k+=m.k;F.p+=m.p});return F}
 function vOggi(){
@@ -473,17 +495,28 @@ function vPrep(){
  CW=selW;
  const W=SETTIMANE[selW],b=blockFor(selW),day=bStart(b),uses={};
  for(let d=0;d<7;d++)slotsOf(W,d).forEach(id=>{if(id!=="X")uses[id]=(uses[id]||0)+1});
- const tasks=[];Object.keys(uses).forEach(id=>(BY[id].pt||[]).forEach((t,n)=>tasks.push({f:t[0],m:t[1],tx:t[2],id,k:`mp2-p${b}-${id}-${n}`})));
+ const tasks=[];Object.keys(uses).forEach(id=>(BY[id].pt||[]).forEach((t,n)=>tasks.push({f:t[0],m:t[1],tx:ptx(BY[id],t,uses[id]),c:t[3],ex:t[2],x:n,id,k:`mp2-p${b}-${id}-${n}`})));
+ // Stesso cereale in più piatti: una pentola sola
+ Object.keys(COME).forEach(c=>{const g=tasks.filter(t=>t.c===c);if(!g.length)return;const p=g[0];p.gr=g;p.m=Math.max(...g.map(t=>t.m));
+  if(g.length>1){p.tx=COME[c];p.k=`mp2-p${b}-cer-${c}`;g.slice(1).forEach(t=>tasks.splice(tasks.indexOf(t),1))}});
+ const giornoDi=id=>GIORNI[W.d.indexOf(id)].toLowerCase();
  const ps={};tasks.forEach(t=>ps[t.f]=(ps[t.f]||0)+t.m);
  const heat=[1,2,3,4].map(f=>ps[f]||0),mx=Math.max(...heat),rest=heat.reduce((a,x)=>a+x,0)-mx;
  const est=Math.round((mx+rest*.45+(ps[5]||0)*.8+(ps[6]||0)*.8+20)/15)*15;
  const doneN=tasks.filter(t=>get(t.k)==="1").length;
  let h=`<h2>Meal prep</h2>${weekPills()}<div class="sum"><div class="hl"><small>Martedì ${esc(fmt(day,{day:"numeric",month:"long"}))}</small><b>≈ ${Math.floor(est/60)} h ${String(est%60).padStart(2,"0")}</b></div><div><small>Passaggi fatti</small><b>${doneN} di ${tasks.length}</b></div></div>
- <p class="sub">Accendi subito il forno e metti sul fuoco le pentole di cereali e legumi: mentre cuociono lavori il resto. Spunta i passaggi man mano.</p>${syncNote()}`;
+ <p class="sub">Accendi subito il forno e metti sul fuoco le pentole di cereali e legumi: mentre cuociono lavori il resto. I grammi sono <b>da crudo e già puliti</b>, per tutti e due insieme. Cuoci tutto in una volta, poi dividi <b>da cotto</b> con i pesi nel riquadro ⚖️. Se la tua bilancia dice un altro numero, scrivilo: le porzioni si ricalcolano.</p>${syncNote()}`;
  let n=0;[1,2,3,4,5,6].forEach(f=>{const ts=tasks.filter(t=>t.f===f);if(!ts.length)return;
   h+=`<p class="ph">${FASI[f]}</p>`+ts.map(t=>{n++;const on=get(t.k)==="1",u=uses[t.id],r=BY[t.id],k=kK();
-   const gr=stepIng(r,t.tx).map(([i,g])=>`<span class="gq"><b>${EMO[i]||"•"} ${esc(ING[i][0].split(" (")[0].replace(" europeo a chicco lungo",""))}: ${esc(exactT(i,g*u*(1+k)))}</b><br>Fede ${esc(exactT(i,g))} × ${u} · Katia ${esc(exactT(i,g*k))} × ${u}</span>`).join("");
-   return `<div class="step ${on?"done":""}"><input type="checkbox" data-k="${t.k}" ${on?"checked":""} aria-label="Fatto"><span><span class="tx"><span class="mn">${n}. ${t.m?t.m+" min":"insieme"}</span> ${esc(t.tx)}</span>${gr}<small>${esc(r.n)}</small></span></div>`}).join("")});
+   const cp=coperti(r),riga=(i,tot,g)=>`<span class="gq"><b>${EMO[i]||"•"} ${esc(nomeC(i))}${i==="olio"?", in tutto per questo piatto":""}: ${esc(exactT(i,tot))}</b>${g?`<br>Fede ${esc(exactT(i,g))}${u>1?" × "+u:""} · Katia ${esc(exactT(i,g*k))}${u>1?" × "+u:""}`:""}</span>`;
+   let gr="",nomi=esc(r.n);
+   if(t.gr){const q=x=>ings(BY[x.id]).find(([i])=>i===t.c)[1];
+    gr=riga(t.c,t.gr.reduce((a,x)=>a+q(x)*uses[x.id]*(1+k),0))+dv(`${b}-cer-${t.c}`,nomeC(t.c),t.gr.map(x=>{const R=BY[x.id],g=q(x)*COTTO[t.c];return{l:t.gr.length>1||R.t==="d"?(R.t==="d"?"Cena di "+giornoDi(x.id)+": ":"Pranzo: ")+R.n+(t.gr.length>1&&(R.t!=="d"||/congel/.test(x.ex))&&x.ex?". "+x.ex:""):"",f:g,k:g*k,n:uses[x.id],t:R.t==="d"}}));
+    if(t.gr.length>1)nomi="Una pentola sola per "+t.gr.length+" piatti"}
+   else{gr=stepIng(r,t.tx).map(([i,g])=>riga(i,g*u*(1+k),i!=="olio"&&(!cp.has(i)&&r.t!=="d"||r.carneOk)?g:0)).join("");
+    if(r.pz&&r.pz[3]===t.x)gr+=dvPezzi(r,u);
+    if(r.t!=="d")gr+=parti(r).map((p,x)=>p.s===t.x&&!p.c?dv(`${b}-${r.id}-${x}`,p.n,[{f:p.g,k:p.g*k,n:u}]):"").join("")}
+   return `<div class="step ${on?"done":""}"><input type="checkbox" data-k="${t.k}" ${on?"checked":""} aria-label="Fatto"><span><span class="tx"><span class="mn">${n}. ${t.m?t.m+" min":"insieme"}</span> ${esc(t.tx)}</span>${gr}<small>${nomi}</small></span></div>`}).join("")});
  const fin=["Riso e cereali per primi: allargali su un piatto largo e mettili in frigo o in freezer entro 1 ora.","Dividi tutto in contenitori bassi, aperti, per 20-30 minuti. Entro 2 ore dalla cottura tutto deve essere in frigo o in freezer.","Freezer stasera stessa, non tra qualche giorno: lascia un dito di spazio, chiudi e scrivi giorno e F o K. Non impilarli finché non sono duri."];
  h+=`<p class="ph">Alla fine: raffredda e conserva</p>`+fin.map((s,x)=>`<label class="step"><input type="checkbox"><span class="tx"><span class="mn">${n+1+x}.</span> ${s}</span></label>`).join("");
  const fz={frigo:[],freezer:[]};
@@ -492,7 +525,6 @@ function vPrep(){
   else if(r.t==="d"&&r.pt&&r.pt.some(t=>/ongel/.test(t[2])))fz.freezer.push(GIORNI[d].slice(0,3)+": "+r.n+" (parte pronta)");
   rawMeat(r,d).forEach(i=>fz.freezer.push(GIORNI[d].slice(0,3)+": "+ING[i][0].toLowerCase()+" crudo per "+r.n+", "+g1(ings(r).find(([x])=>x===i)[1]*(1+kK()))+" in un sacchetto piatto"))});
  h+=`<h3>Dove va ogni contenitore</h3><div class="store"><div class="card" style="margin:0"><b>Frigo</b><ul>${fz.frigo.map(s=>`<li>${esc(s)}</li>`).join("")}</ul></div><div class="card" style="margin:0"><b>Freezer</b><ul>${fz.freezer.map(s=>`<li>${esc(s)}</li>`).join("")}</ul><p class="note" style="margin:6px 0 0">La sera prima si spostano in frigo: te lo ricorda la schermata Oggi.</p></div></div>`;
- h+=`<h3>Tabelle complete per ricetta</h3><p class="sub">Solo se ti servono: tutti gli ingredienti, con il peso da cotto per riempire i contenitori.</p>`+Object.keys(uses).filter(id=>BY[id].pt&&BY[id].pt.length).map(id=>gramTable(id,uses[id]).replace('<details class="aisle" open','<details class="aisle"')).join("");
  return h;
 }
 function vRicette(){
@@ -523,17 +555,18 @@ function vProfilo(){
  <div class="card"><b>Ispirazione</b><p style="margin:6px 0 0">Le ricette con la scritta "Da Insta" vengono dalla vostra <a href="${FONTI["Raccolta cucina sana"]}">raccolta cucina sana</a> e da <a href="${FONTI["@beardedscara"]}">@beardedscara</a>: piatti golosi rifatti sani, con più proteine e meno calorie. Quando salvate un nuovo reel, chiedetemi di aggiungerlo alla rotazione.</p></div>`;
 }
 function openR(id){
- const r=BY[id];if(!r)return;const cw0=CW;if(!inWeek(CW,id))CW=null;const mF=mac(r),mK=mac(r,kK());
+ const r=BY[id];if(!r)return;const cw0=CW;if(!inWeek(CW,id))CW=null;const mF=mac(r),mK=mac(r,kK()),NN=quante(r,CW),DV=dividi(r,NN,CW);
  $("#sin").innerHTML=`<button class="x" id="cl" aria-label="Chiudi">✕</button><span class="tag" style="background:${TCOL[r.t]}">${emo(r)[0]} ${TIPO[r.t]}</span>
  <h2 style="margin:10px 0 4px">${esc(r.n)}</h2><p class="note" style="margin:0 0 10px">${r.pr?PROT[r.pr][0]+" · ":""}${esc(r.cons)}</p><p style="margin:0 0 12px">${postUrl(r)?postLink(r,"big"):`<a class="ig big" href="${videoUrl(r)}" ${ext}>▶ Cerca un video simile su YouTube</a>`}</p>
- <table class="ingr"><thead><tr><th>Ingrediente</th><th style="text-align:right">Fede</th><th style="text-align:right">Katia</th></tr></thead><tbody>
- ${ings(r).map(([i,g])=>`<tr><td>${esc(ING[i][0])}${wholeNote(i,g*(1+kK()))?`<br><span class="note"><b>${esc(wholeNote(i,g*(1+kK())))}</b></span>`:""}${FR[i]&&FR[i][2]?`<br><span class="note">Se manca: ${esc(FR[i][2])}</span>`:""}</td><td class="n">${esc(amt(i,g))}</td><td class="n">${esc(amt(i,g*kK()))}</td></tr>`).join("")}
- <tr><td><b>Totale</b></td><td class="n">${Math.round(mF.k)} kcal<br><span class="note">P ${Math.round(mF.p)} · C ${Math.round(mF.c)} · G ${Math.round(mF.f)}</span></td><td class="n">${Math.round(mK.k)} kcal<br><span class="note">P ${Math.round(mK.p)} · C ${Math.round(mK.c)} · G ${Math.round(mK.f)}</span></td></tr></tbody></table>
+ <table class="ingr quattro"><thead><tr><th>Da crudo</th><th style="text-align:right">Per due</th><th style="text-align:right">Fede</th><th style="text-align:right">Katia</th></tr></thead><tbody>
+ ${ings(r).map(([i,g])=>`<tr><td>${esc(ING[i][0])}${wholeNote(i,g*(1+kK()))?`<br><span class="note"><b>${esc(wholeNote(i,g*(1+kK())))}</b></span>`:""}${FR[i]&&FR[i][2]?`<br><span class="note">Se manca: ${esc(FR[i][2])}</span>`:""}</td><td class="n">${esc(amt(i,g*(1+kK())))}</td><td class="n">${esc(amt(i,g))}</td><td class="n">${esc(amt(i,g*kK()))}</td></tr>`).join("")}
+ <tr><td><b>Totale</b></td><td></td><td class="n">${Math.round(mF.k)} kcal<br><span class="note">P ${Math.round(mF.p)} · C ${Math.round(mF.c)} · G ${Math.round(mF.f)}</span></td><td class="n">${Math.round(mK.k)} kcal<br><span class="note">P ${Math.round(mK.p)} · C ${Math.round(mK.c)} · G ${Math.round(mK.f)}</span></td></tr></tbody></table>
  ${(()=>{const A=aromiDi(r).filter(x=>AROMI[x][2]!=="Casa e cucina"),m=A.filter(x=>!casa("z-"+x));return A.length?`<p style="margin:10px 0 0"><b>Spezie e aromi:</b> ${A.map(x=>esc(AROMI[x][0].toLowerCase())).join(", ")}.${m.length?`<br><span class="note">Non segnati in dispensa: ${m.map(x=>esc(AROMI[x][0].toLowerCase())).join(", ")}.</span>`:""}</p>`:""})()}
- <p class="note">Grammi a crudo, a occhio: va bene anche il 10% in più o in meno. Sale, pepe e spezie a piacere.</p>
- ${r.pt&&r.pt.length?`<h3>Martedì, nel meal prep</h3><ol>${r.pt.map(t=>`<li>${esc(t[2])}</li>`).join("")}</ol>`:""}
+ <p class="note">Grammi da crudo, già puliti, per un pasto. Va bene anche il 10% in più o in meno. Sale, pepe e spezie a piacere.</p>
+ ${DV?`<h3>Cuoci insieme, poi dividi</h3>${NN>1?`<p class="note" style="margin:0 0 8px">Nel prep ne cucini per ${NN} pasti: i totali qui sotto li comprendono tutti.</p>`:""}${DV}`:""}
+ ${r.pt&&r.pt.length?`<h3>Martedì, nel meal prep</h3><ol>${r.pt.map(t=>`<li>${esc(ptx(r,t,NN))}</li>`).join("")}</ol>`:""}
  ${r.fz&&CONGELA[r.id]?`<h3>Nel freezer</h3><p style="margin:0 0 10px">${esc(CONGELA[r.id])}</p>`:""}
- <h3>${r.t==="x"?"Procedimento":"Il giorno stesso"}</h3><ol>${r.oggi.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>`;
+ <h3>${r.t==="x"?"Procedimento":"Il giorno stesso"}</h3><ol>${r.oggi.map(s=>`<li>${esc(fill(r,s,1))}</li>`).join("")}</ol>`;
  CW=cw0;showS();
 }
 const showS=()=>{$("#sheet").classList.add("open");document.body.style.overflow="hidden";$("#cl").focus()};
@@ -588,7 +621,8 @@ document.addEventListener("click",e=>{
   navigator.clipboard.writeText(txt).then(()=>$("#cpm").textContent="Lista copiata",()=>$("#cpm").textContent="Copia non consentita qui")}
 });
 document.addEventListener("change",e=>{const el=e.target,k=el.dataset&&el.dataset.k;if(k){put(k,el.checked?"1":"0");if(el.dataset.c)setCasa(el.dataset.c,el.checked);const l=el.closest("label");if(l)l.classList.toggle("done",el.checked);if(view==="spesa"||view==="prep"){const y=scrollY;render();scrollTo(0,y)}}});
-document.addEventListener("input",e=>{const xk={xn:"n",xq:"q",xc:"r"}[e.target.id];if(xk){XF[xk]=e.target.value;return}
+document.addEventListener("input",e=>{if(e.target.classList.contains("cw")){const el=e.target,w=Math.max(0,+el.value||0),bx=el.closest(".dv"),s=w?w/+bx.dataset.e:1;lput("mp2-cw-"+el.dataset.cw,w?String(w):"");bx.querySelectorAll("[data-g]").forEach(x=>x.textContent=r5(+x.dataset.g*s));return}
+ const xk={xn:"n",xq:"q",xc:"r"}[e.target.id];if(xk){XF[xk]=e.target.value;return}
  if(e.target.id==="q"){q=e.target.value;const p=e.target.selectionStart;render();const n=$("#q");n.focus();n.setSelectionRange(p,p)}});
 document.addEventListener("submit",e=>{if(e.target.id==="xf"){e.preventDefault();if(!XF.n.trim()){$("#xn").focus();return}xMsg=addExtra(XF.n,XF.q,XF.r);XF.n="";XF.q="";const y=scrollY;render();scrollTo(0,y);$("#xn").focus();return}
  if(e.target.id==="pkf"){e.preventDefault();const v=Math.round(+$("#pkv").value);if(v>=10&&v<=5000)setPk(e.target.dataset.i,v);return}
@@ -600,7 +634,7 @@ document.addEventListener("submit",e=>{if(e.target.id==="xf"){e.preventDefault()
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeS()});
 window.addEventListener("hashchange",()=>{render();scrollTo(0,0)});
 render();
-const rer=()=>{const ae=document.activeElement;if(ae&&ae.closest&&ae.closest("#xf")&&/^x[nqc]$/.test(ae.id)){ae.addEventListener("blur",()=>setTimeout(rer,200),{once:true});return}if(view==="spesa"||view==="prep"||view==="oggi"){const y=scrollY;render();scrollTo(0,y)}};
+const rer=()=>{const ae=document.activeElement;if(ae&&ae.closest&&(ae.classList.contains("cw")||ae.closest("#xf")&&/^x[nqc]$/.test(ae.id))){ae.addEventListener("blur",()=>setTimeout(rer,200),{once:true});return}if(view==="spesa"||view==="prep"||view==="oggi"){const y=scrollY;render();scrollTo(0,y)}};
 (async()=>{try{
  // 1) Dentro Claude: database dell'app. 2) Sul sito: Firebase, se firebase-config.js è compilato.
  let col,docSub;
