@@ -8,6 +8,8 @@
 //    colazione sostanziosa ~480, spuntino di metà mattina ~150 (m), pranzo ~550, merenda del pomeriggio ~240 (s), cena ~560.
 //    Queste dosi valgono al posto di quelle più vecchie scritte altrove.
 //    In più un cappuccino a testa ogni mattina (chiesto da Fede e Katia): latte e caffè sono già nella spesa e nei totali del giorno.
+//    Regole in più da rispettare: latte senza lattosio, un solo caffè al giorno e non a digiuno, pochi fritti, verdure cotte più spesso che crude,
+//    tisana la sera (camomilla, finocchio, melissa, malva), poco sale e più spezie (curcuma, zenzero, rosmarino).
 // 5. Frigo al massimo 3 giorni per i piatti cotti (martedì → venerdì). Da sabato a lunedì: freezer, congelando lo stesso martedì.
 //    Nel freezer solo piatti con salsa o condimento; mai patate, insalata, pomodorini crudi, avocado, yogurt, feta. Ogni piatto con fz:true ha la sua riga in CONGELA.
 // 6. Si cucina tutto insieme per due e si divide da cotto. pa = preparazioni miste [passaggio (-1 = il giorno stesso), nome, ingredienti];
@@ -17,7 +19,7 @@
 const ING={
 avena:["Fiocchi d'avena",372,13,60,7,2.2,"Pane e cereali"],
 yogurt:["Yogurt greco 0% o skyr",57,10,4,0.2,4.5,"Latticini e uova"],
-latte:["Latte parz. scremato",46,3.4,4.9,1.6,1.1,"Latticini e uova"],
+latte:["Latte parz. scremato senza lattosio",46,3.4,4.9,1.6,1.1,"Latticini e uova"],
 uova:["Uova (categoria 0 o 1)",143,12.6,0.7,9.5,5.5,"Latticini e uova",55,"uova"],
 ricotta:["Ricotta",146,11,3.5,10,6.5,"Latticini e uova"],
 mozz:["Mozzarella light",165,19,1,9,9,"Latticini e uova"],
@@ -66,6 +68,7 @@ cavolo:["Cavolo cappuccio",31,1.4,7,0.2,2,"Frutta e verdura"],
 zucchine:["Zucchine",17,1.2,3,0.3,2.8,"Frutta e verdura"],
 peperoni:["Peperoni",26,1,6,0.3,3.5,"Frutta e verdura"],
 melanzane:["Melanzane",25,1,6,0.2,3,"Frutta e verdura"],
+zucca:["Zucca",26,1,6.5,0.1,2.5,"Frutta e verdura"],
 funghi:["Funghi champignon",22,3,3.3,0.3,5,"Frutta e verdura"],
 finocchi:["Finocchi",31,1.2,7,0.2,2.8,"Frutta e verdura"],
 carote:["Carote",41,0.9,10,0.2,1.5,"Frutta e verdura"],
@@ -124,7 +127,7 @@ const AVANZI={pane:"Taglialo a fette e congelalo: va dal freezer al tostapane.",
 const FR={
 avena:["Flocons d'avoine","Colazione o bio","Muesli senza zuccheri aggiunti, o fiocchi ai 5 cereali"],
 yogurt:["Yaourt grec 0% ou skyr nature","Yogurt","Fromage blanc 0%: uguale, solo più liquido. Va bene anche il vaso da 1 kg"],
-latte:["Lait demi-écrémé 1 l","","Latte intero, o vegetale «barista» senza zucchero: fa più schiuma"],
+latte:["Lait demi-écrémé sans lactose 1 l","","Bevanda vegetale senza zucchero, meglio «barista»: fa più schiuma"],
 uova:["Œufs plein air (code 1) ou bio (code 0)"],
 ricotta:["Ricotta","Formaggi italiani","Fromage frais léger o brousse"],
 mozz:["Mozzarella légère","","Mozzarella normale, un po' meno"],
@@ -174,6 +177,7 @@ verza:["Chou vert (frisé)","","Spinaci"],
 zucchine:["Courgettes","","Zucchine surgelate a rondelle"],
 peperoni:["Poivrons","","Peperoni surgelati a strisce"],
 melanzane:["Aubergines"],
+zucca:["Potimarron, butternut ou potiron","","Patate dolci"],
 funghi:["Champignons de Paris"],
 finocchi:["Fenouil"],
 carote:["Carottes"],
@@ -212,7 +216,7 @@ cotto:["Jambon blanc, 2 tranches","Salumi","Blanc de dinde"]
 };
 
 // Ingredienti freschi che si aggiungono solo quando si mangia: non vanno cotti né messi nel contenitore, e si comprano nella settimana in cui si mangia il piatto
-const FRESCHI={P1:["sesamo"],P3:["feta","limone"],P6:["mozz","limone"],P7:["pomodorini","avocado","yogurt"],P9:["yogurt"],P11:["parm"],P17:["parm"],P12:["yogurt"],P15:["insalata"],B4:["pane"],B5:["mandorle"],S2:["mandarino"],S3:["carote","cetriolo"]};
+const FRESCHI={P1:["sesamo"],P3:["feta","limone"],P6:["mozz","limone"],P7:["pomodorini","avocado","yogurt"],P9:["yogurt"],P11:["parm"],P17:["parm"],P20:["pane","parm","yogurt"],P12:["yogurt"],P15:["insalata"],B4:["pane"],B5:["mandorle"],S2:["mandarino"],S3:["carote","cetriolo"]};
 // Come congelare bene ogni piatto che va in freezer (si mostra nel prep e nella ricetta)
 const CONGELA={
 P1:"Tutta la glassa sopra pollo e riso. Sesamo al momento.",
@@ -222,6 +226,8 @@ P4:"Pollo e salsa sopra il riso, cavolfiore di lato.",
 P5:"Il chili è tra i piatti che reggono meglio: riso sotto, chili sopra.",
 P6:"Cous cous, ceci e verdure con un filo d'olio. Mozzarella e limone al momento.",
 P7:"Solo riso, tacchino e fagioli col sughetto. Pomodorini, avocado e yogurt al momento.",
+P20:"Vellutata in contenitori che chiudono bene, non pieni fino all'orlo: congelando si gonfia. Yogurt, parmigiano e pane al momento.",
+P21:"Gli stufati sono i migliori da congelare: carne tutta coperta dal sugo, riso di lato.",
 P16:"Riso sotto, chili sopra: regge benissimo.",
 P17:"Pasta tutta coperta di ragù e del suo sughetto. Parmigiano al momento.",
 P8:"Polpette coperte di sugo, grano di lato.",
@@ -235,9 +241,9 @@ B3:"Quadrotti separati con carta forno.",B4:"Muffin freddi in un sacchetto, senz
 S2:"Palline in un sacchetto.",S3:"Solo l'hummus, in un vasetto non pieno. Le verdure restano fresche.",S7:"Pezzi separati con carta forno.",S9:"Tortini freddi in un sacchetto."};
 
 // Peso da cotto: quanto diventa 1 g di crudo (già pulito) dopo la cottura. Sono stime: nell'app si corregge con la bilancia.
-const COTTO={riso:2.5,risoint:2.5,rnero:2.4,quinoa:2.7,ble:2.3,pasta:2.2,cous:2,lent:2.5,lentR:2.6,pollo:.75,tacchino:.75,manzo:.7,macinato:.75,salmone:.82,salmoneS:.82,merluzzo:.8,merluzzoS:.75,orata:.82,sgombro:.82,trota:.82,calamari:.6,gamberi:.75,patate:.7,pdolci:.75,zucchine:.65,peperoni:.65,cavolfiore:.75,broccoli:.95,fagiolini:.95,spinaci:.65,asparagi:.85,melanzane:.6,cavolo:.75,verza:.8,funghi:.6,piselli:1,cipolla:.6,carote:.85,pomodorini:.65,ceci:.8,passata:.75,yogurt:.8,arancia:.35,limone:.35,soia:.8,uova:.92};
+const COTTO={riso:2.5,risoint:2.5,rnero:2.4,quinoa:2.7,ble:2.3,pasta:2.2,cous:2,lent:2.5,lentR:2.6,pollo:.75,tacchino:.75,manzo:.7,macinato:.75,salmone:.82,salmoneS:.82,merluzzo:.8,merluzzoS:.75,orata:.82,sgombro:.82,trota:.82,calamari:.6,gamberi:.75,patate:.7,pdolci:.75,zucchine:.65,peperoni:.65,cavolfiore:.75,broccoli:.95,fagiolini:.95,spinaci:.65,asparagi:.85,melanzane:.6,cavolo:.75,verza:.8,funghi:.6,zucca:.75,piselli:1,cipolla:.6,carote:.85,pomodorini:.65,ceci:.8,passata:.75,yogurt:.8,arancia:.35,limone:.35,soia:.8,uova:.92};
 // Ingredienti che, se non stanno in una parte mista (pa) o a pezzi (pz), si cuociono da soli e si dividono da cotti
-const SOLI=["riso","risoint","rnero","quinoa","ble","pasta","cous","lent","pollo","tacchino","manzo","macinato","salmone","salmoneS","merluzzo","merluzzoS","orata","sgombro","trota","gamberi","patate","pdolci","zucchine","peperoni","cavolfiore","broccoli","fagiolini","spinaci","asparagi","melanzane","cavolo","piselli"];
+const SOLI=["riso","risoint","rnero","quinoa","ble","pasta","cous","lent","pollo","tacchino","manzo","macinato","salmone","salmoneS","merluzzo","merluzzoS","orata","sgombro","trota","gamberi","patate","pdolci","zucchine","peperoni","cavolfiore","broccoli","fagiolini","spinaci","asparagi","melanzane","cavolo","piselli","zucca"];
 // Come si cuociono i cereali: stesso testo per tutti, così due piatti con lo stesso cereale vanno in una pentola sola
 const COME={
 riso:"Riso: sciacqualo nel colino. In pentola con acqua fredda, una volta e mezza il suo peso, e un pizzico di sale. Coperchio, fuoco basso 12 minuti dal bollore, poi 5 a fuoco spento senza aprire.",
@@ -247,7 +253,7 @@ quinoa:"Quinoa: sciacquala bene nel colino (toglie l'amaro). In pentola con il d
 ble:"Grano precotto: in abbondante acqua bollente salata per 10-12 minuti, scolalo e condiscilo con due gocce d'olio.",
 cous:"Cous cous: in una ciotola con lo stesso peso di acqua bollente salata e due gocce d'olio. Coperchio 5 minuti, poi sgranalo con la forchetta."};
 // Scarto di verdure (bucce, semi, gambi): la spesa ne tiene conto, le ricette danno il peso già pulito
-const SCARTO={peperoni:1.2,cavolfiore:1.3,broccoli:1.15,finocchi:1.3,verza:1.25,cavolo:1.15,pdolci:1.15,patate:1.05,carote:1.1,cipolla:1.1,zucchine:1.05,melanzane:1.05,cetriolo:1.05};
+const SCARTO={zucca:1.25,peperoni:1.2,cavolfiore:1.3,broccoli:1.15,finocchi:1.3,verza:1.25,cavolo:1.15,pdolci:1.15,patate:1.05,carote:1.1,cipolla:1.1,zucchine:1.05,melanzane:1.05,cetriolo:1.05};
 
 // Tipi: c colazione · p pranzo da meal prep · h pranzo veloce del martedì · d cena · s spuntino · x sgarro furbo
 // Proteina: R carne rossa · B carne bianca · PM pesce magro · PG pesce grasso · U uova · L legumi
@@ -297,6 +303,16 @@ oggi:["Prendi il barattolo, spolvera il resto del cacao e aggiungi la banana a r
 pz:[3,2,"pancake",-1,"avena uova"],
 pt:[],
 oggi:["Frulla avena, uovo, due cucchiai di yogurt e un goccio d'acqua. Mela lavata, con la buccia: togli il torsolo e taglia {tot} rondelle sottili.","Padella antiaderente calda, due gocce d'olio sparse con la carta da cucina. Fai {tot} pancake: un mestolino di pastella, una rondella di mela al centro e cannella. Coperchio, 2-3 minuti, poi gira.","Servi con il resto dello yogurt, la mela rimasta e le noci."]},
+{id:"B13",t:"c",src:"Ricettario BCoaching",n:"Porridge caldo con mela, cannella e noci",ing:[["avena",50],["latte",200],["mela",150],["yogurt",60],["noci",10]],cons:"Si fa al momento (10 minuti)",fz:false,
+pa:[[-1,"Porridge","avena latte:.9"]],
+pt:[],
+oggi:["Pentolino a fuoco basso: avena, latte e un pizzico di sale, 6-7 minuti mescolando spesso, finché è cremoso.","Intanto la mela a cubetti, con la buccia, in un altro pentolino con due cucchiai d'acqua e cannella: 5 minuti con il coperchio.","Porridge nelle tazze, mela calda, un cucchiaio di yogurt greco e le noci spezzate."]},
+{id:"B14",t:"c",src:"Ricettario BCoaching",n:"Uova e spinaci alla curcuma con pane tostato",ing:[["uova",110],["spinaci",120],["pane",80],["arancia",150],["olio",4.5]],cons:"Si fa al momento (10 minuti)",fz:false,
+pa:[[-1,"Uova e spinaci","uova spinaci"]],
+pt:[],
+oggi:["Spinaci ancora surgelati in padella antiaderente con il coperchio, 5 minuti, poi scoperti finché l'acqua è sparita.","Sbatti tutte le uova con curcuma, pepe e sale, versale sugli spinaci: fuoco basso, 2-3 minuti mescolando, spegni quando sono ancora morbide.","Pane tostato, olio a crudo, arancia a parte."]},
+{id:"B15",t:"c",src:"Ricettario BCoaching",n:"Toast dolce con ricotta, pera e cannella",ing:[["pane",80],["ricotta",80],["pera",150],["noci",8],["miele",5]],cons:"Si fa al momento (5 minuti)",fz:false,pt:[],
+oggi:["Tosta il pane e spalma la ricotta.","Pera lavata, con la buccia, a fettine sottili sopra. Cannella, noci spezzate e un filo di miele."]},
 
 // SPUNTINI
 {id:"S1",t:"s",n:"Yogurt greco, pera e mandorle",ing:[["yogurt",170],["pera",150],["mandorle",12]],cons:"Si porta intero",fz:false,pt:[],oggi:["Yogurt nel vasetto, pera intera, mandorle in un sacchettino."]},
@@ -331,6 +347,10 @@ oggi:["Prendi i tuoi tortini dal frigo: sono buoni freddi."]},
 {id:"M7",t:"s",n:"Gallette con burro d'arachidi e clementina",ing:[["gallette",15],["arachidi",8],["mandarino",70]],cons:"Si porta intero",fz:false,pt:[],oggi:["Gallette con un velo di burro d'arachidi e una clementina."]},
 {id:"S10",t:"s",src:"@fluffy.revolution",n:"Popcorn fatti in casa con mandorle e yogurt",ing:[["popcorn",25],["mandorle",10],["yogurt",120],["miele",5]],cons:"Si fa al momento (5 minuti)",fz:false,pt:[],
 oggi:["Pentola larga con un cucchiaino d'olio sparso con la carta da cucina e il mais in uno strato solo. Coperchio, fuoco medio: scuoti ogni tanto e spegni quando passano 2 secondi tra uno scoppio e l'altro.","Un pizzico di sale e le mandorle. Yogurt con il miele a parte."]},
+{id:"S11",t:"s",src:"Ricettario BCoaching",n:"Frullato cremoso di pera, zenzero e yogurt",ing:[["pera",170],["yogurt",150],["chia",5],["miele",5]],cons:"Si fa al momento · in borraccia regge fino a metà giornata",fz:false,
+pa:[[-1,"Frullato","pera yogurt:1 chia miele"]],
+pt:[],
+oggi:["Pera lavata, con la buccia, senza torsolo. Frullala con yogurt greco, chia, miele, un pizzico di zenzero e mezzo bicchiere d'acqua a testa.","Bevilo subito, o portalo in una borraccia fredda."]},
 
 // PRANZO VELOCE DEL MARTEDÌ (giorno di spesa e prep: 10-15 minuti, si può anche portare)
 {id:"H1",t:"h",pr:"PM",src:"@beardedscara",n:"Wrap bilanciato al tonno",ing:[["tortilla",90],["tonno",120],["yogurt",50],["insalata",50],["pomodorini",80],["cipolla",20],["avocado",40],["olio",5]],cons:"Al momento",fz:false,pt:[],
@@ -418,6 +438,14 @@ oggi:["Microonde per 2-3 minuti. Un cucchiaio di yogurt greco sopra, se ti va."]
 pa:[[0,"Ragù bianco","tacchino zucchine carote cipolla olio"],[1,"Pasta e piselli","pasta piselli"]],
 pt:[[3,30,"Tacchino tritato grosso col minipimer, o comprato già macinato (haché de dinde). Pentola larga con l'olio: cipolla e carote (raschiate) tritate fini per 6 minuti. Alza il fuoco, tacchino, sgranalo col cucchiaio per 5 minuti. Zucchine a dadini con la buccia, rosmarino, scorza di limone, sale e un bicchiere d'acqua: 15 minuti a fuoco basso, coperchio socchiuso. Deve restare un po' di sughetto."],[1,12,"Pasta in abbondante acqua bollente salata: scolala 3 minuti prima del tempo scritto sul pacco, finisce di cuocere quando la scaldi. Negli ultimi 4 minuti butta nella stessa pentola i piselli ancora surgelati. Scola tutto insieme."]],
 oggi:["Microonde per 2-3 minuti con un cucchiaio d'acqua. Parmigiano al momento."]},
+{id:"P20",t:"p",pr:"L",src:"Ricettario BCoaching",n:"Vellutata di broccoli e ceci con pane tostato",ing:[["ceci",150],["broccoli",250],["patate",60],["cipolla",30],["yogurt",60],["parm",12],["pane",65],["olio",7]],cons:"Frigo 3 giorni · freezer 3 mesi",fz:true,
+pa:[[0,"Vellutata","ceci:1 broccoli:1.9 patate:1 cipolla olio"]],
+pt:[[3,30,"Pentola grande con l'olio: cipolla tritata e uno spicchio d'aglio intero per 3 minuti. Aggiungi broccoli a cimette (il gambo pelato e a cubetti), patate sbucciate a cubetti, ceci sciacquati, rosmarino e sale. Copri con acqua calda, circa 800 ml. Coperchio, 15-20 minuti: i broccoli devono essere morbidi. Togli aglio e rosmarino, frulla tutto col minipimer. Metti la vellutata in contenitori che chiudono bene."]],
+oggi:["Scalda la vellutata 3-4 minuti, mescola a metà.","Yogurt greco, parmigiano e pepe sopra. Pane tostato a parte."]},
+{id:"P21",t:"p",pr:"R",src:"Ricettario BCoaching",n:"Goulash leggero di manzo e carote con riso integrale",ing:[["manzo",150],["carote",100],["cipolla",40],["passata",150],["risoint",65],["olio",6.5]],cons:"Frigo 3 giorni · freezer 3 mesi",fz:true,
+pa:[[1,"Goulash","manzo carote cipolla passata:.9 olio"]],
+pt:[[1,35,"","risoint"],[3,75,"Manzo magro a cubetti di 3 cm (al banco: bœuf maigre à mijoter), asciugato. Pentola con l'olio: cipolla, carote raschiate a rondelle e un gambo di sedano per 3 minuti. Alza il fuoco, manzo, rosolalo su tutti i lati per 5 minuti. Paprika dolce, cumino, passata e mezzo litro d'acqua calda: coperchio, fuoco basso, circa 1 ora. È pronto quando la carne si taglia con la forchetta. Se resta liquido, ultimi 10 minuti senza coperchio."]],
+oggi:["Microonde per 3 minuti a media potenza, finché fuma anche al centro."]},
 
 // CENE
 {id:"D1",t:"d",pr:"PM",src:"@jovaebbasta",n:"Calamari alla mediterranea al forno con pane",ing:[["calamari",250],["pomodorini",150],["parm",10],["pangr",20],["olio",6],["pane",70]],cons:"Pesce fresco comprato oggi",fz:false,
@@ -532,6 +560,22 @@ oggi:["Cavolfiore a cimette di 3 cm e patate dolci sbucciate a cubetti di 2 cm. 
 {id:"D32",t:"d",pr:"PM",n:"Orata al forno con arance, finocchi e patate",ing:[["orata",200],["finocchi",200],["arancia",100],["patate",200],["olio",9]],cons:"Pesce fresco: entro domani",fz:false,
 pt:[],
 oggi:["Patate lavate e spazzolate, la buccia resta, a cubetti di 2 cm. Teglia con carta forno e metà dell'olio, uno strato solo. Forno già caldo, 200 °C per 25 minuti, mescola a metà.","Filetti di orata con la pelle sotto su un'altra teglia con carta forno, fettine d'arancia lavata con la buccia e timo: in forno negli ultimi 10-12 minuti.","Finocchio crudo affettato sottile (via la base e la foglia esterna), il resto dell'arancia sbucciata a pezzi e il resto dell'olio."]},
+{id:"D33",t:"d",pr:"U",src:"Ricettario BCoaching",n:"Frittata al forno con zucca e riso nero",ing:[["uova",165],["zucca",200],["rnero",45],["cipolla",40],["parm",10],["insalata",80],["olio",7]],cons:"Riso cotto il martedì",fz:false,
+pz:[3,2,"fette",-1,"uova zucca rnero cipolla parm olio"],
+pt:[[1,40,"È per la cena di venerdì.","rnero"]],
+oggi:["Zucca senza semi, a cubetti piccoli (la buccia del potimarron si mangia, quella delle altre no). In padella con metà dell'olio, la cipolla tritata e due cucchiai d'acqua: coperchio, 10 minuti, poi schiacciala con la forchetta.","Sbatti tutte le uova con parmigiano, curcuma, pepe e sale. Unisci zucca e riso nero. Teglia 20×30 con carta forno, unta con il resto dell'olio: forno già caldo, 180 °C per 25 minuti, finché è dorata e ferma al centro. Taglia in {tot} fette uguali.","Insalata condita con limone."]},
+{id:"D34",t:"d",pr:"PM",src:"Ricettario BCoaching",n:"Merluzzo al forno con zucca, finocchi e curcuma",ing:[["merluzzoS",200],["zucca",250],["finocchi",200],["pane",70],["olio",10]],cons:"Merluzzo surgelato: in frigo la sera prima",fz:false,pt:[],
+pa:[[-1,"Zucca e finocchi","zucca finocchi:.8"]],
+oggi:["Zucca senza semi a cubetti di 2 cm e finocchi a spicchi sottili (via la base e la foglia esterna). Teglia con carta forno, metà dell'olio, curcuma, pepe e sale mescolati con le mani, uno strato solo. Forno già caldo, 200 °C per 30 minuti, mescola a metà.","Merluzzo asciugato bene su un'altra teglia con carta forno, il resto dell'olio, limone e timo: in forno negli ultimi 12 minuti.","Pane tostato a parte."]},
+{id:"D36",t:"d",pr:"B",src:"Ricettario BCoaching",n:"Pollo alle spezie con patate dolci al forno e spinaci",ing:[["pollo",170],["pdolci",250],["spinaci",200],["yogurt",40],["olio",9]],cons:"Al momento",fz:false,pt:[],
+oggi:["Patate dolci sbucciate, a cubetti di 2 cm. Teglia con carta forno e metà dell'olio, uno strato solo. Forno già caldo, 200 °C per 25 minuti, mescola a metà.","Pollo a striscioline, condito con curcuma, cumino, zenzero e pepe. Padella larga ben calda con il resto dell'olio: uno strato solo, 6 minuti, poi toglilo.","Nella stessa padella gli spinaci ancora surgelati, coperchio 6 minuti, poi scoperti finché l'acqua è sparita. Yogurt greco con limone sul pollo."]},
+{id:"D37",t:"d",pr:"PG",src:"Ricettario BCoaching",n:"Salmone in crosta di mandorle con patate e broccoli",ing:[["salmone",150],["patate",200],["broccoli",200],["mandorle",8],["olio",4.5]],cons:"Salmone fresco: entro domani",fz:false,pt:[],
+pa:[[-1,"Salmone in crosta","salmone mandorle"]],
+oggi:["Patate lavate e spazzolate, la buccia resta, a cubetti di 2 cm. Teglia grande con carta forno, olio, rosmarino e sale. Forno già caldo, 200 °C per 15 minuti.","Aggiungi alla stessa teglia i broccoli a cimette e il salmone con la pelle sotto, mandorle tritate (o pistacchi) premute sopra: altri 12-14 minuti. Limone alla fine."]},
+{id:"D38",t:"d",pr:"B",src:"Ricettario BCoaching",n:"Tacchino alla piastra con purè di cavolfiore e carote al rosmarino",ing:[["tacchino",170],["cavolfiore",250],["patate",130],["latte",40],["carote",200],["olio",11]],cons:"Purè fatto il martedì",fz:false,
+pa:[[0,"Purè","cavolfiore:.95 patate:1 latte:1"]],
+pt:[[3,20,"Patate sbucciate a cubetti e cavolfiore a cimette (anche il gambo) in acqua bollente salata per 15 minuti. Scola molto bene, frulla col minipimer con latte, un terzo dell'olio e curcuma. Congelalo in un contenitore basso."]],
+oggi:["Carote raschiate, a bastoncini, mescolate con un terzo dell'olio, rosmarino e paprika. Friggitrice a 190 °C per 15 minuti, scuoti il cestello a metà.","Tacchino a fettine, asciugato e spennellato con il resto dell'olio. Piastra o padella molto calda, 2-3 minuti per lato.","Scalda il purè a fuoco basso con un goccio di latte."]},
 
 // SGARRO FURBO: idee facoltative per il lunedì sera (non entrano nella spesa)
 {id:"X1",t:"x",src:"@alessandroscuderipizza",n:"Pizza fit in teglia con prosciutto cotto e funghi",ing:[["farina",110],["yogurt",80],["passata",100],["mozz",80],["cotto",50],["funghi",80],["olio",5]],cons:"Al momento",fz:false,pt:[],
@@ -552,16 +596,16 @@ const GIORNI=["Martedì","Mercoledì","Giovedì","Venerdì","Sabato","Domenica",
 // Una metà si mangia entro venerdì (posti 1-3), l'altra va in freezer e si mangia la settimana DOPO, da sabato a lunedì (posti 4-6).
 // Quindi i piatti con fz:true nei posti 4-6 devono essere quelli cucinati la settimana prima nei posti 1-3.
 const SETTIMANE=[
-{nome:"Settimana 1",c:["B7","B1","B4","B2","B3","B6","B9"],m:["M4","M1","M5","M6","M3","M2","M7"],p:["H1","P1","P2","P3","P13","P17","P12"],s:["S4","S3","S1","S10","S5","S9","S6"],d:["D1","D2","D3","D4","D5","D30","X"]},
-{nome:"Settimana 2",c:["B7","B2","B3","B11","B4","B10","B8"],m:["M1","M4","M5","M7","M6","M2","M3"],p:["H2","P4","P16","P15","P1","P2","P3"],s:["S6","S7","S4","S1","S5","S3","S8"],d:["D7","D29","D9","D25","D11","D10","X"]},
-{nome:"Settimana 3",c:["B12","B11","B5","B1","B3","B10","B9"],m:["M2","M5","M1","M6","M7","M4","M3"],p:["H5","P7","P14","P6","P4","P16","P15"],s:["S1","S2","S6","S10","S4","S7","S5"],d:["D13","D14","D15","D27","D28","D31","X"]},
-{nome:"Settimana 4",c:["B7","B2","B3","B1","B5","B12","B8"],m:["M6","M5","M4","M7","M1","M3","M2"],p:["H4","P13","P17","P12","P7","P14","P6"],s:["S5","S9","S8","S1","S6","S4","S2"],d:["D19","D32","D26","D22","D23","D24","X"]}
+{nome:"Settimana 1",c:["B7","B1","B4","B2","B3","B14","B9"],m:["M4","M1","M5","M6","M3","M2","M7"],p:["H1","P1","P2","P3","P13","P17","P20"],s:["S4","S3","S1","S10","S5","S9","S6"],d:["D1","D37","D3","D4","D5","D30","X"]},
+{nome:"Settimana 2",c:["B7","B2","B3","B11","B4","B10","B8"],m:["M1","M4","M5","M7","M6","M2","M3"],p:["H2","P4","P16","P15","P1","P2","P3"],s:["S6","S7","S4","S1","S5","S3","S8"],d:["D7","D29","D9","D25","D38","D10","X"]},
+{nome:"Settimana 3",c:["B6","B11","B5","B1","B3","B10","B15"],m:["M2","M5","M1","M6","M7","M4","M3"],p:["H5","P7","P21","P6","P4","P16","P15"],s:["S1","S2","S11","S10","S4","S7","S5"],d:["D13","D14","D15","D33","D28","D34","X"]},
+{nome:"Settimana 4",c:["B13","B2","B3","B1","B5","B12","B8"],m:["M6","M5","M4","M7","M1","M3","M2"],p:["H4","P13","P17","P20","P7","P21","P6"],s:["S5","S9","S8","S1","S6","S4","S2"],d:["D19","D32","D36","D22","D23","D24","X"]}
 ];
 // Partenza, solo al primo giro: la settimana del 15/12/2026 era già comprata e cucinata (propria = la seconda porzione si mangia nella stessa settimana).
 // Quella dopo non ha ancora scorte in freezer: da sabato a lunedì ci sono pranzi veloci.
 const AVVIO={
 0:{nome:"Settimana 1",propria:true,c:["B7","B1","B4","B1","B4","B6","B9"],m:["M4","M1","M5","M5","M1","M2","M4"],p:["H1","P1","P2","P3","P1","P2","P3"],s:["S4","S3","S1","S3","S5","S6","S1"],d:["D1","D2","D3","D4","D5","D6","X"]},
-1:{nome:"Settimana 2",c:["B7","B2","B3","B11","B12","B10","B8"],m:["M1","M4","M5","M7","M6","M2","M3"],p:["H2","P4","P16","P15","H6","H1","H5"],s:["S6","S7","S4","S1","S5","S10","S8"],d:["D7","D29","D9","D25","D11","D10","X"]}
+1:{nome:"Settimana 2",c:["B7","B2","B3","B11","B13","B10","B8"],m:["M1","M4","M5","M7","M6","M2","M3"],p:["H2","P4","P16","P15","H6","H1","H5"],s:["S6","S7","S4","S1","S5","S10","S8"],d:["D7","D29","D9","D25","D38","D10","X"]}
 };
 // Spezie, aromi e materiale da cucina: [nome, nome francese, reparto, alternativa, parole che lo richiamano nei testi ("*" = serve sempre)]
 // Se una ricetta nuova cita un aroma che qui non c'è, va aggiunto: è così che entra nella lista della spesa.
@@ -606,12 +650,12 @@ rooibos:["Rooibos","Rooibos nature","Bevande","Tè nero deteinato (thé noir dé
 fruttirossi:["Infuso ai frutti rossi","Infusion fruits rouges","Bevande","Karkadè (hibiscus)","*","1 scatola da 25"],
 camomilla:["Camomilla","Camomille","Bevande","Tiglio (tilleul)","*","1 scatola da 25"],
 finocchiot:["Tisana al finocchio","Infusion fenouil","Bevande","Menta","*","1 scatola da 25"],
-verbena:["Verbena","Verveine","Bevande","Melissa (mélisse)","*","1 scatola da 25"]
+melissa:["Melissa","Infusion mélisse","Bevande","Verbena (verveine) o malva (mauve)","*","1 scatola da 25"]
 };
 // Bevande della giornata, un suggerimento per giorno da martedì a lunedì. Tutto senza zucchero.
 const BEVANDE={
 pomeriggio:["Tè verde","Rooibos","Infuso ai frutti rossi","Zenzero e limone","Tè verde","Infuso ai frutti rossi","Rooibos"],
-sera:["Camomilla","Tisana al finocchio","Verbena","Camomilla","Verbena","Tisana al finocchio","Camomilla"]
+sera:["Camomilla","Tisana al finocchio","Melissa","Camomilla","Melissa","Tisana al finocchio","Camomilla"]
 };
 const CAPPUCCINO="Moka o espresso per due. Scalda il latte senza farlo bollire, montalo 20 secondi con il montalatte o con la frusta (oppure scuotilo in un barattolo chiuso, riempito a metà). Versa sul caffè, la schiuma per ultima. Una spolverata di cacao o cannella, niente zucchero.";
 // Idee rapide da aggiungere alla spesa: [nome, reparto]
